@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision · Sistema para gimnasios</title>
+<meta name="description" content="Alumnos, cuotas, rutinas, profes y asistencia de tu gimnasio en una sola app. Probala 7 días gratis.">
+<meta name="theme-color" content="#050607">
+<meta property="og:title" content="Vision · Sistema para gimnasios">
+<meta property="og:description" content="Cobrá a tiempo, armá rutinas y tomá asistencia desde el celular. Probalo 7 días gratis.">
+<link rel="icon" href="app/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sitio/sitio.css?v=1">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="#inicio" data-nombre-sistema>Vision</a>
+  <nav aria-label="Secciones">
+    <a href="#como">Cómo funciona</a>
+    <a href="#planes">Planes</a>
+    <a href="#preguntas">Preguntas</a>
+  </nav>
+  <a class="btn btn-chico" data-whatsapp="Hola! Quiero probar el sistema para mi gimnasio." href="#planes">Probar gratis</a>
+</header>
+
+<main id="inicio">
+
+  <!-- Portada -->
+  <section class="portada">
+    <div class="portada-texto">
+      <p class="etiqueta">Sistema para gimnasios</p>
+      <h1>Tu gimnasio,<br><span>en orden</span> desde el celular.</h1>
+      <p class="bajada">Cuotas al día, rutinas para cada alumno, profes con su propio panel y asistencia en un toque. Con el nombre y el logo de tu gimnasio.</p>
+      <div class="acciones">
+        <a class="btn" data-whatsapp="Hola! Quiero probar el sistema 7 días gratis en mi gimnasio." href="#planes">Probar 7 días gratis</a>
+        <a class="btn btn-borde" href="#planes">Ver planes</a>
+        <a class="btn btn-borde" href="sitio/folleto.pdf" download>Presentación en PDF</a>
+      </div>
+      <p class="nota">Sin instalar nada · Funciona en cualquier celular · Te cargamos los datos de ejemplo para que lo pruebes completo</p>
+    </div>
+
+    <div class="telefono" aria-hidden="true">
+      <div class="tel-cab"><span class="tel-logo">TG</span><div><b>Tu Gimnasio</b><small>con tecnología <span data-nombre-sistema>Vision</span></small></div></div>
+      <div class="tel-cuerpo">
+        <p class="tel-saludo">Hola, Martina</p>
+        <div class="tel-tarjeta"><div class="fila"><b>Tu cuota</b><span class="chip ok">Al día</span></div><small>Musculación + Funcional · vence el 20/12</small></div>
+        <div class="tel-tarjeta acento"><small>TE TOCA HOY</small><b>Día 2 · Espalda y bíceps</b><small>6 ejercicios con animación</small></div>
+        <div class="tel-dos">
+          <div class="tel-tarjeta"><small>Este mes</small><b class="grande">14</b><small>días entrenados</small></div>
+          <div class="tel-tarjeta"><small>Próxima clase</small><b>Spinning</b><small>Jueves 19:00</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Problemas -->
+  <section class="bloque">
+    <h2 class="titulo">Lo que hoy te come el tiempo</h2>
+    <div class="grilla-3">
+      <article class="tarjeta">
+        <span class="num">01</span>
+        <h3>Cuotas que se escapan</h3>
+        <p>Ves de un vistazo quién está al día, a quién le vence esta semana y quién debe. Le mandás el recordatorio por WhatsApp con un toque.</p>
+      </article>
+      <article class="tarjeta">
+        <span class="num">02</span>
+        <h3>Rutinas en papel</h3>
+        <p>El profe arma la rutina una vez y el alumno la tiene en el celular, con la animación de cada ejercicio, series, repeticiones y descanso.</p>
+      </article>
+      <article class="tarjeta">
+        <span class="num">03</span>
+        <h3>Profes y clases sin control</h3>
+        <p>Cada profe ve solo sus actividades, toma asistencia por turno y vos sabés cuánto le corresponde a cada uno a fin de mes.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Cómo funciona -->
+  <section class="bloque" id="como">
+    <h2 class="titulo">Cómo funciona</h2>
+    <ol class="pasos">
+      <li><b>Probás 7 días gratis</b><span>Te damos tu enlace propio (<code data-ejemplo-enlace>atlas.com.ar/tu-gimnasio</code>) con todo activado y datos de ejemplo.</span></li>
+      <li><b>Lo dejamos con tu cara</b><span>Tu nombre, tu logo, tus colores, tus actividades y tus precios. Tus alumnos ven tu gimnasio, no el nuestro.</span></li>
+      <li><b>Elegís tu plan</b><span>Pagás solo lo que usás. Si mañana necesitás algo más, lo activamos en el momento: recargás la app y ya está.</span></li>
+    </ol>
+  </section>
+
+  <!-- Planes -->
+  <section class="bloque" id="planes">
+    <h2 class="titulo">Planes</h2>
+    <p class="sub">Precio mensual en pesos. Sin contrato: si un mes no lo usás, no lo pagás.</p>
+    <div class="planes" id="planes-lista"></div>
+    <p class="sub chico" id="nota-rutinas"></p>
+  </section>
+
+  <!-- Comparación -->
+  <section class="bloque">
+    <h2 class="titulo">Qué incluye cada plan</h2>
+    <div class="tabla-envoltura">
+      <table class="tabla" id="tabla-funciones"></table>
+    </div>
+    <p class="sub chico">Las funciones marcadas como <span class="pronto">Próximamente</span> se suman al plan sin costo extra cuando estén listas.</p>
+  </section>
+
+  <!-- NFC -->
+  <section class="bloque nfc">
+    <div>
+      <p class="etiqueta">Plan Premium</p>
+      <h2 class="titulo">Acercá el celular a la máquina</h2>
+      <p>Pegamos una tarjeta NFC en cada máquina. El alumno acerca el celular y ve cómo se hace el ejercicio, con su animación. Sin bajar ninguna app.</p>
+    </div>
+    <div class="nfc-dibujo" aria-hidden="true"><span class="onda"></span><span class="onda dos"></span><span class="chip-nfc">NFC</span></div>
+  </section>
+
+  <!-- Preguntas -->
+  <section class="bloque" id="preguntas">
+    <h2 class="titulo">Preguntas</h2>
+    <div class="preguntas">
+      <details><summary>¿Mis alumnos tienen que bajar una app?</summary><p>No. Entran desde el enlace de tu gimnasio con su DNI. Si quieren, la agregan a la pantalla de inicio y queda como una app más.</p></details>
+      <details><summary>¿Necesito una computadora?</summary><p>No. Todo se maneja desde el celular. En la compu también funciona, con más espacio para ver las listas.</p></details>
+      <details><summary>¿Qué pasa con mis datos si dejo de usarlo?</summary><p>Los datos son de tu gimnasio. Si te vas, te los pasamos en una planilla.</p></details>
+      <details><summary>¿Puedo cambiar de plan?</summary><p>Sí, cuando quieras. El cambio se ve en la app apenas la recargás.</p></details>
+      <details><summary>¿Me ayudan a cargar los alumnos?</summary><p>Sí. Podemos hacer la carga inicial de tus alumnos, actividades y precios para que arranques el primer día.</p></details>
+    </div>
+  </section>
+
+  <!-- Cierre -->
+  <section class="cierre">
+    <h2>Probalo una semana en tu gimnasio.</h2>
+    <p>Te armamos tu enlace hoy mismo.</p>
+    <div class="acciones" style="justify-content:center">
+      <a class="btn" data-whatsapp="Hola! Quiero probar el sistema 7 días gratis en mi gimnasio." href="#planes">Escribinos por WhatsApp</a>
+      <a class="btn btn-borde" href="sitio/folleto.pdf" download>Descargar presentación (PDF)</a>
+    </div>
+  </section>
+</main>
+
+<footer class="pie">
+  <span><span data-nombre-sistema>Vision</span> · un producto de <span data-empresa>Becker Design</span></span>
+  <a href="admin/">Acceso administración</a>
+</footer>
+
+<!-- Firebase: solo para leer el Pixel de Meta y registrar los contactos de los anuncios -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="compartido/config.js?v=5"></script>
+<script src="compartido/catalogo.js?v=4"></script>
+<script src="compartido/base.js?v=4"></script>
+<script src="sitio/sitio.js?v=2"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Página no encontrada</title>
+<script>
+/*
+ * Direcciones cortas por gimnasio: dominio.com/gimnasio-focus
+ * -----------------------------------------------------------------------
+ * GitHub Pages no tiene esa página, así que muestra este 404.html. Acá se
+ * toma el último tramo de la dirección como identificador del gimnasio y
+ * se abre la app con ?g=. La app después vuelve a mostrar la dirección
+ * corta en la barra.
+ *
+ * Sirve tanto en un dominio propio (dominio.com/focus) como en GitHub Pages
+ * con carpeta de repositorio (usuario.github.io/repo/focus).
+ */
+(function () {
+  var RESERVADAS = ["admin", "app", "compartido", "sitio", "404.html", "index.html"];
+  var partes = location.pathname.split("/").filter(Boolean);
+  var gid = decodeURIComponent(partes.pop() || "").toLowerCase();
+  if (!/^[a-z0-9-]{3,40}$/.test(gid) || RESERVADAS.indexOf(gid) !== -1) return;
+  var base = "/" + partes.join("/") + (partes.length ? "/" : "");
+  var extra = location.search ? "&" + location.search.slice(1) : "";
+  location.replace(base + "app/?g=" + encodeURIComponent(gid) + extra + location.hash);
+})();
+</script>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #0b0d0e; color: #f2f4f4; font: 16px/1.5 system-ui, sans-serif; text-align: center; padding: 16px; box-sizing: border-box; }
+  p { color: #9aa5a5; }
+</style>
+</head>
+<body>
+  <div>
+    <h1>Página no encontrada</h1>
+    <p>Revisá el enlace que te dio tu gimnasio.</p>
+  </div>
+</body>
+</html>

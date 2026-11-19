@@ -1,0 +1,196 @@
+/* Página de venta — estética Becker Design (negro, blanco, verde azulado). */
+
+:root {
+  --fondo: #050607;
+  --sup: #0d1011;
+  --sup-2: #141819;
+  --borde: #22292a;
+  --texto: #f2f4f4;
+  --texto-2: #9aa5a5;
+  --acento: #4c7474;
+  --acento-claro: #7fb3b3;
+  --ok: #3fb68b;
+  --alerta: #e0a43a;
+  --radio: 18px;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 17px/1.6 "Jost", system-ui, sans-serif;
+  overflow-x: hidden;
+}
+h1, h2, h3, .logo { font-family: "Montserrat", sans-serif; }
+a { color: inherit; }
+code { font-size: .9em; color: var(--acento-claro); }
+
+/* ---------- Botones ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--acento);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid var(--acento);
+  border-radius: 999px;
+  padding: .85rem 1.6rem;
+  transition: background .2s, transform .15s, border-color .2s;
+}
+.btn:hover { background: var(--acento-claro); border-color: var(--acento-claro); color: var(--fondo); }
+.btn:active { transform: scale(.97); }
+.btn:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--acento-claro); outline-offset: 3px; }
+.btn-borde { background: transparent; color: var(--texto); border-color: var(--borde); }
+.btn-borde:hover { background: transparent; color: var(--texto); border-color: var(--acento-claro); }
+.btn-chico { padding: .5rem 1.1rem; font-size: .92rem; }
+
+/* ---------- Navegación ---------- */
+.nav {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .9rem max(16px, calc((100% - 1120px) / 2));
+  background: rgba(5, 6, 7, .82);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--borde);
+}
+.logo { text-decoration: none; font-weight: 800; letter-spacing: .32em; text-transform: uppercase; font-size: .95rem; }
+.nav nav { display: flex; gap: 1.6rem; }
+.nav nav a { text-decoration: none; color: var(--texto-2); font-size: .95rem; }
+.nav nav a:hover { color: var(--texto); }
+
+/* ---------- Portada ---------- */
+main { width: min(1120px, 100% - 32px); margin: 0 auto; }
+.portada {
+  display: grid; grid-template-columns: 1.15fr .85fr; align-items: center; gap: 3rem;
+  min-height: calc(100vh - 70px);
+  padding: 4rem 0;
+}
+.etiqueta { color: var(--acento-claro); text-transform: uppercase; letter-spacing: .25em; font-size: .78rem; font-weight: 600; margin: 0 0 1rem; }
+h1 { font-size: clamp(2.3rem, 5.4vw, 4.2rem); line-height: 1.04; margin: 0; letter-spacing: -.02em; }
+h1 span { color: var(--acento-claro); }
+.bajada { color: var(--texto-2); font-size: 1.15rem; max-width: 34rem; margin: 1.4rem 0 2rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: .8rem; }
+.nota { color: var(--texto-2); font-size: .86rem; margin-top: 1.4rem; }
+
+/* Teléfono de muestra */
+.telefono {
+  justify-self: center;
+  width: min(320px, 100%);
+  aspect-ratio: 9 / 18.5;
+  background: var(--sup);
+  border: 1px solid var(--borde);
+  border-radius: 42px;
+  padding: 18px 14px;
+  box-shadow: 0 40px 120px -30px rgba(76, 116, 116, .55), inset 0 0 0 6px #0a0c0d;
+  display: flex; flex-direction: column; gap: 14px;
+  transform: rotate(-3deg);
+  animation: flotar 7s ease-in-out infinite;
+}
+@keyframes flotar { 50% { transform: rotate(-3deg) translateY(-12px); } }
+@media (prefers-reduced-motion: reduce) { .telefono { animation: none; } }
+.tel-cab { display: flex; align-items: center; gap: 10px; padding: 6px 6px 12px; border-bottom: 1px solid var(--borde); }
+.tel-cab b { display: block; font-size: .92rem; }
+.tel-cab small { color: var(--texto-2); font-size: .7rem; }
+.tel-logo { width: 36px; height: 36px; border-radius: 11px; background: var(--acento); display: grid; place-items: center; font: 700 .8rem "Montserrat", sans-serif; }
+.tel-cuerpo { display: flex; flex-direction: column; gap: 10px; }
+.tel-saludo { margin: 0 4px; font: 700 1.2rem "Montserrat", sans-serif; }
+.tel-tarjeta { background: var(--sup-2); border: 1px solid var(--borde); border-radius: 14px; padding: 10px 12px; display: grid; gap: 2px; }
+.tel-tarjeta b { font-size: .9rem; }
+.tel-tarjeta small { color: var(--texto-2); font-size: .7rem; }
+.tel-tarjeta.acento { border-color: var(--acento); background: linear-gradient(140deg, rgba(76, 116, 116, .35), var(--sup-2)); }
+.tel-tarjeta .grande { font: 800 1.6rem "Montserrat", sans-serif; }
+.tel-dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.fila { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.chip { font-size: .65rem; border-radius: 999px; padding: 1px 8px; font-weight: 600; }
+.chip.ok { color: var(--ok); border: 1px solid var(--ok); }
+
+/* ---------- Bloques ---------- */
+.bloque { padding: 5rem 0; border-top: 1px solid var(--borde); }
+.titulo { font-size: clamp(1.7rem, 3.4vw, 2.6rem); margin: 0 0 2.2rem; letter-spacing: -.01em; }
+.sub { color: var(--texto-2); margin: -1.4rem 0 2rem; }
+.sub.chico { font-size: .9rem; margin: 1.5rem 0 0; }
+
+.grilla-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.tarjeta { background: var(--sup); border: 1px solid var(--borde); border-radius: var(--radio); padding: 1.8rem; }
+.tarjeta h3 { margin: .8rem 0 .5rem; font-size: 1.15rem; }
+.tarjeta p { color: var(--texto-2); margin: 0; }
+.num { font: 700 .85rem "Montserrat", sans-serif; color: var(--acento-claro); letter-spacing: .1em; }
+
+.pasos { list-style: none; counter-reset: paso; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.pasos li { counter-increment: paso; position: relative; padding: 4rem 1.6rem 1.8rem; background: var(--sup); border: 1px solid var(--borde); border-radius: var(--radio); display: grid; gap: .5rem; }
+.pasos li::before { content: counter(paso); position: absolute; top: 1.4rem; left: 1.6rem; width: 2rem; height: 2rem; border-radius: 50%; background: var(--acento); display: grid; place-items: center; font: 700 .95rem "Montserrat", sans-serif; }
+.pasos b { font-size: 1.1rem; }
+.pasos span { color: var(--texto-2); }
+
+/* ---------- Planes ---------- */
+.planes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; align-items: stretch; }
+.plan { position: relative; background: var(--sup); border: 1px solid var(--borde); border-radius: var(--radio); padding: 2rem 1.6rem; display: flex; flex-direction: column; }
+.plan.destacado { border-color: var(--acento); background: linear-gradient(170deg, rgba(76, 116, 116, .22), var(--sup) 45%); box-shadow: 0 30px 80px -40px rgba(76, 116, 116, .8); }
+.plan-cinta { position: absolute; top: -12px; left: 1.6rem; background: var(--acento); font-size: .75rem; font-weight: 600; border-radius: 999px; padding: .2rem .8rem; }
+.plan h3 { margin: 0; font-size: 1.3rem; text-transform: uppercase; letter-spacing: .12em; }
+.plan-frase { color: var(--texto-2); margin: .4rem 0 1.2rem; min-height: 3.2em; }
+.precio { font: 800 2.3rem "Montserrat", sans-serif; margin: 0 0 1.2rem; }
+.precio small { font: 400 1rem "Jost", sans-serif; color: var(--texto-2); }
+.plan ul { list-style: none; padding: 0; margin: 0 0 1.8rem; display: grid; gap: .45rem; flex: 1; align-content: start; }
+.plan li { padding-left: 1.5rem; position: relative; font-size: .97rem; }
+.plan li::before { content: "✓"; position: absolute; left: 0; color: var(--acento-claro); font-weight: 700; }
+.plan li.li-pronto { color: var(--texto-2); }
+.pronto { font-size: .68rem; font-weight: 600; color: var(--alerta); border: 1px solid rgba(224, 164, 58, .5); border-radius: 999px; padding: .05rem .5rem; white-space: nowrap; vertical-align: middle; }
+
+/* ---------- Tabla ---------- */
+.tabla-envoltura { overflow-x: auto; border: 1px solid var(--borde); border-radius: var(--radio); }
+.tabla { width: 100%; border-collapse: collapse; min-width: 560px; }
+.tabla th, .tabla td { padding: .8rem 1rem; border-bottom: 1px solid var(--borde); text-align: center; }
+.tabla thead th { font-family: "Montserrat", sans-serif; text-transform: uppercase; letter-spacing: .1em; font-size: .8rem; background: var(--sup); position: sticky; top: 0; }
+.tabla tbody th { text-align: left; font-weight: 500; }
+.tabla tbody th small { display: block; color: var(--texto-2); font-weight: 400; font-size: .82rem; }
+.tabla tr.grupo th { text-align: left; color: var(--acento-claro); text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; background: var(--sup); }
+.si { color: var(--acento-claro); font-weight: 700; }
+.no { color: var(--borde); }
+.tabla th:first-child { width: 46%; }
+
+/* ---------- NFC ---------- */
+.nfc { display: grid; grid-template-columns: 1fr auto; gap: 3rem; align-items: center; }
+.nfc p { color: var(--texto-2); max-width: 36rem; }
+.nfc .titulo { margin-bottom: 1rem; }
+.nfc-dibujo { position: relative; width: 220px; height: 220px; display: grid; place-items: center; }
+.chip-nfc { width: 110px; height: 70px; border-radius: 14px; background: var(--sup-2); border: 1px solid var(--acento); display: grid; place-items: center; font: 800 1.1rem "Montserrat", sans-serif; letter-spacing: .2em; color: var(--acento-claro); z-index: 1; }
+.onda { position: absolute; inset: 30px; border-radius: 50%; border: 1px solid var(--acento); opacity: 0; animation: onda 3s ease-out infinite; }
+.onda.dos { animation-delay: 1.5s; }
+@keyframes onda { 0% { transform: scale(.5); opacity: .8; } 100% { transform: scale(1.3); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .onda { animation: none; opacity: .3; } }
+
+/* ---------- Preguntas ---------- */
+.preguntas { display: grid; gap: .6rem; max-width: 760px; }
+details { background: var(--sup); border: 1px solid var(--borde); border-radius: 14px; padding: 1rem 1.3rem; }
+summary { cursor: pointer; font-weight: 600; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--acento-claro); font-size: 1.3rem; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details p { color: var(--texto-2); margin: .8rem 0 0; }
+
+/* ---------- Cierre y pie ---------- */
+.cierre { text-align: center; padding: 6rem 1rem; margin: 2rem 0 4rem; border-radius: 28px; background: radial-gradient(ellipse at top, rgba(76, 116, 116, .4), var(--sup) 70%); border: 1px solid var(--borde); }
+.cierre h2 { font-size: clamp(1.8rem, 4vw, 3rem); margin: 0; }
+.cierre p { color: var(--texto-2); margin: .8rem 0 2rem; }
+.pie { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding: 2rem max(16px, calc((100% - 1120px) / 2)); border-top: 1px solid var(--borde); color: var(--texto-2); font-size: .88rem; }
+.pie a { color: var(--texto-2); }
+
+/* ---------- Aparición ---------- */
+.aparece { opacity: 0; transform: translateY(24px); transition: opacity .7s ease, transform .7s ease; }
+.aparece.visible { opacity: 1; transform: none; }
+
+/* ---------- Celular ---------- */
+@media (max-width: 860px) {
+  .portada { grid-template-columns: 1fr; min-height: auto; padding: 3rem 0; gap: 3.5rem; }
+  .grilla-3, .pasos, .planes { grid-template-columns: 1fr; }
+  .nfc { grid-template-columns: 1fr; }
+  .nfc-dibujo { justify-self: center; }
+  .nav nav { display: none; }
+  .bloque { padding: 3.5rem 0; }
+  .plan-frase { min-height: 0; }
+}

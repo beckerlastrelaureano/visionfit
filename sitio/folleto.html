@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vision · Presentación</title>
+<!--
+  Folleto de venta (A4). Se exporta a PDF con:
+    msedge --headless --print-to-pdf=folleto.pdf --no-pdf-header-footer folleto.html
+  Planes, precios y funciones salen de compartido/catalogo.js.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<style>
+  @page { size: A4; margin: 0; }
+  :root {
+    --tiza: #f2f3f1; --papel: #fff; --hierro: #1b1f23; --acero: #5a646d; --caucho: #d6dad7; --caucho-2: #e7e9e6;
+    --teal: #2f6b6b; --verde: #2e8b57; --azul: #2457a6; --rojo: #c0392b; --amarillo: #b7791f;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font: 400 10.5pt/1.5 "Archivo", sans-serif; color: var(--hierro); background: #888; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hoja { width: 210mm; height: 297mm; margin: 0 auto 8mm; background: var(--papel); position: relative; overflow: hidden; page-break-after: always; break-after: page; display: flex; flex-direction: column; }
+  .hoja:last-child { page-break-after: auto; break-after: auto; margin-bottom: 0; }
+  @media print { body { background: none; } .hoja { margin: 0; } }
+  h1, h2, h3 { margin: 0; font-variation-settings: "wdth" 118; letter-spacing: -.01em; }
+  p { margin: 0; }
+  .cont { padding: 15mm 18mm 8mm; flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 5.5mm; }
+  .pie { padding: 0 18mm 8mm; display: flex; justify-content: space-between; color: var(--acero); font-size: 8.5pt; }
+  .num { font-variant-numeric: tabular-nums; }
+  .disco { width: 12mm; height: 12mm; border-radius: 50%; background: radial-gradient(circle, var(--hierro) 0 22%, var(--teal) 23% 64%, #3f8584 65% 70%, var(--teal) 71%); }
+
+  /* Portada */
+  .portada { background: var(--hierro); color: #fff; }
+  .portada .cont { justify-content: space-between; padding: 22mm 20mm 18mm; }
+  .portada .marca { display: flex; align-items: center; gap: 4mm; font-weight: 750; font-size: 15pt; font-variation-settings: "wdth" 125; letter-spacing: .03em; }
+  .portada h1 { font-size: 38pt; line-height: 1.02; font-weight: 800; font-variation-settings: "wdth" 112; max-width: 150mm; }
+  .portada .bajada { font-size: 13pt; color: #c9cfd4; max-width: 135mm; margin-top: 7mm; }
+  .discos { display: flex; align-items: flex-end; gap: 3mm; }
+  .discos span { border-radius: 50%; box-shadow: inset 0 0 0 1.6mm rgba(255,255,255,.12); }
+  .discos span::after { content: ""; display: block; }
+  .portada .cierre { display: flex; justify-content: space-between; align-items: flex-end; color: #8b949c; font-size: 9.5pt; }
+
+  /* Secciones */
+  .titulo { font-size: 22pt; font-weight: 780; }
+  .intro { color: var(--acero); font-size: 11.5pt; max-width: 150mm; }
+  .dolores { display: grid; gap: 1mm; }
+  .dolor { display: grid; grid-template-columns: 50mm 1fr; gap: 6mm; padding: 3.5mm 0; border-top: 1px solid var(--caucho); }
+  .dolor h3 { font-size: 12.5pt; }
+  .dolor p { color: var(--acero); }
+  .pasos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; counter-reset: p; }
+  .paso { background: var(--tiza); border-radius: 3mm; padding: 5mm; counter-increment: p; }
+  .paso::before { content: counter(p); display: grid; place-items: center; width: 7mm; height: 7mm; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 700; font-size: 9.5pt; margin-bottom: 3mm; }
+  .paso h3 { font-size: 11pt; margin-bottom: 1.5mm; }
+  .paso p { color: var(--acero); font-size: 9.5pt; }
+  .roles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3mm; }
+  .rol { border: 1px solid var(--caucho); border-radius: 3mm; padding: 4mm; }
+  .rol h3 { font-size: 10.5pt; margin-bottom: 1mm; }
+  .rol p { font-size: 9pt; color: var(--acero); }
+
+  /* Funciones */
+  .grupos { columns: 2; column-gap: 9mm; }
+  .grupo { break-inside: avoid; margin-bottom: 4mm; }
+  .grupo h3 { font-size: 11pt; padding-bottom: 2mm; border-bottom: 2px solid var(--hierro); margin-bottom: 1mm; }
+  .func { display: grid; grid-template-columns: 1fr auto; gap: 3mm; padding: 1.8mm 0; border-bottom: 1px solid var(--caucho-2); break-inside: avoid; }
+  .func strong { font-weight: 650; font-size: 10pt; }
+  .func small { display: block; color: var(--acero); font-size: 8.6pt; line-height: 1.4; }
+  .pts { display: flex; gap: 1.3mm; align-items: center; padding-top: 1mm; }
+  .pts i { width: 2.6mm; height: 2.6mm; border-radius: 50%; background: var(--caucho-2); }
+  .pts i.on { background: var(--c); }
+  .pronto { font-size: 7.5pt; font-weight: 650; color: var(--amarillo); margin-left: 1.5mm; }
+  .leyenda { display: flex; gap: 6mm; font-size: 8.5pt; color: var(--acero); align-items: center; }
+  .leyenda span { display: inline-flex; gap: 1.5mm; align-items: center; }
+  .leyenda i { width: 2.6mm; height: 2.6mm; border-radius: 50%; display: inline-block; }
+
+  /* Planes */
+  .planes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
+  .plan { border: 1px solid var(--caucho); border-radius: 3mm; overflow: hidden; display: flex; flex-direction: column; }
+  .plan header { padding: 5mm; border-bottom: 1.6mm solid var(--c); }
+  .plan h3 { font-size: 14pt; }
+  .plan .frase { color: var(--acero); font-size: 9pt; margin-top: 1mm; min-height: 9mm; }
+  .plan .precio { font-size: 20pt; font-weight: 800; margin-top: 2mm; }
+  .plan .precio small { font-size: 9pt; font-weight: 400; color: var(--acero); }
+  .plan ul { list-style: none; margin: 0; padding: 3.5mm 5mm 4mm; display: grid; gap: 1.2mm; font-size: 9pt; }
+  .plan li { padding-left: 4mm; position: relative; }
+  .plan li::before { content: ""; position: absolute; left: 0; top: 1.6mm; width: 2mm; height: 2mm; border-radius: 50%; background: var(--c); }
+  .plan li.prox { color: var(--acero); }
+  .plan.destacado { border-color: var(--azul); box-shadow: 0 0 0 .5mm var(--azul); }
+  .condiciones { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3mm 8mm; font-size: 9.5pt; }
+  .condiciones div { padding-left: 4mm; border-left: 1mm solid var(--teal); }
+  .condiciones b { display: block; }
+  .condiciones span { color: var(--acero); }
+
+  /* Contacto */
+  .nfc { display: grid; grid-template-columns: 1fr 52mm; gap: 8mm; align-items: center; background: var(--tiza); border-radius: 4mm; padding: 8mm; }
+  .nfc h2 { font-size: 16pt; margin-bottom: 2mm; }
+  .nfc p { color: var(--acero); }
+  .chipnfc { width: 52mm; height: 34mm; border-radius: 4mm; background: var(--hierro); color: #9fd0cf; display: grid; place-items: center; font-weight: 800; letter-spacing: .3em; font-size: 15pt; position: relative; }
+  .contacto { background: var(--hierro); color: #fff; border-radius: 4mm; padding: 10mm; display: grid; gap: 4mm; }
+  .contacto h2 { font-size: 22pt; }
+  .contacto p { color: #c9cfd4; font-size: 11pt; }
+  .contacto .dato { font-size: 15pt; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .contacto .dato small { display: block; font-size: 9pt; font-weight: 400; color: #8b949c; }
+  .datos { display: grid; grid-template-columns: 1fr 1fr; gap: 6mm; }
+</style>
+</head>
+<body>
+
+<!-- 1. Portada -->
+<section class="hoja portada">
+  <div class="cont">
+    <div class="marca"><span class="disco"></span><span data-nombre></span></div>
+    <div>
+      <h1>El sistema para manejar tu gimnasio desde el celular.</h1>
+      <p class="bajada">Cuotas al día, rutinas para cada alumno, profes con su propio panel y asistencia en un toque. Con el nombre y el logo de tu gimnasio.</p>
+    </div>
+    <div class="cierre">
+      <div class="discos" aria-hidden="true">
+        <span style="width:20mm;height:20mm;background:var(--verde)"></span>
+        <span style="width:26mm;height:26mm;background:var(--azul)"></span>
+        <span style="width:32mm;height:32mm;background:var(--rojo)"></span>
+      </div>
+      <p>Presentación <span data-anio></span><br>Un producto de <span data-empresa></span></p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Qué resuelve y cómo funciona -->
+<section class="hoja">
+  <div class="cont">
+    <h2 class="titulo">Lo que hoy te come el tiempo</h2>
+    <div class="dolores">
+      <div class="dolor"><h3>Cuotas que se escapan</h3><p>Ves de un vistazo quién está al día, a quién le vence esta semana y quién debe. Le mandás el recordatorio por WhatsApp con el mensaje ya escrito.</p></div>
+      <div class="dolor"><h3>Rutinas en papel</h3><p>El profe arma la rutina una vez y el alumno la tiene en el celular, con la animación de cada ejercicio, series, repeticiones y descanso.</p></div>
+      <div class="dolor"><h3>Profes y clases sin control</h3><p>Cada profe ve solo sus actividades y toma asistencia por turno. Vos sabés cuánto le corresponde a cada uno a fin de mes.</p></div>
+      <div class="dolor"><h3>Datos desparramados</h3><p>Alumnos, pagos, turnos y asistencia en un solo lugar. Y si algún día te vas, te llevás todo en una planilla de Excel.</p></div>
+    </div>
+
+    <h2 class="titulo" style="margin-top:2mm">Cómo empezás</h2>
+    <div class="pasos">
+      <div class="paso"><h3>Probás 7 días gratis</h3><p>Te damos tu dirección propia con todo activado y datos de ejemplo, para que lo veas completo.</p></div>
+      <div class="paso"><h3>Lo dejamos con tu cara</h3><p>Tu nombre, tu logo, tus colores, tus actividades y tus precios. Hacemos la carga inicial de tus alumnos.</p></div>
+      <div class="paso"><h3>Elegís tu plan</h3><p>Pagás solo lo que usás, sin contrato. Si necesitás algo más, lo activamos en el momento.</p></div>
+    </div>
+
+    <h2 class="titulo" style="margin-top:2mm">Quién usa la app</h2>
+    <div class="roles">
+      <div class="rol"><h3>Dueño</h3><p>Ve todo: alumnos, cobros, asistencia, profes y números del mes.</p></div>
+      <div class="rol"><h3>Profe</h3><p>Ve solo sus actividades, toma asistencia y arma rutinas.</p></div>
+      <div class="rol"><h3>Recepción</h3><p>Da de alta alumnos con su celular y actividades.</p></div>
+      <div class="rol"><h3>Alumno</h3><p>Entra con DNI y PIN. Ve su cuota, su rutina y sus clases.</p></div>
+    </div>
+  </div>
+  <div class="pie"><span data-nombre></span><span>2</span></div>
+</section>
+
+<!-- 3. Funciones -->
+<section class="hoja">
+  <div class="cont">
+    <div>
+      <h2 class="titulo">Todo lo que hace</h2>
+      <p class="intro" style="margin-top:2mm">Cada función se activa según tu plan. Los puntos muestran en qué plan viene.</p>
+    </div>
+    <div class="leyenda">
+      <span><i style="background:var(--verde)"></i>Básico</span>
+      <span><i style="background:var(--azul)"></i>Pro</span>
+      <span><i style="background:var(--rojo)"></i>Premium</span>
+      <span style="color:var(--amarillo);font-weight:650">Próximamente: se suma sin costo extra</span>
+    </div>
+    <div class="grupos" id="grupos"></div>
+  </div>
+  <div class="pie"><span data-nombre></span><span>3</span></div>
+</section>
+
+<!-- 4. Planes -->
+<section class="hoja">
+  <div class="cont">
+    <div>
+      <h2 class="titulo">Planes</h2>
+      <p class="intro" style="margin-top:2mm">Precio mensual en pesos argentinos.</p>
+    </div>
+    <div class="planes" id="planes"></div>
+    <p class="intro" id="nota-rutinas" style="font-size:9.5pt"></p>
+    <div class="condiciones">
+      <div><b>Sin contrato</b><span>Si un mes no lo usás, no lo pagás.</span></div>
+      <div><b>Prueba de 7 días</b><span>Completa, con datos de ejemplo.</span></div>
+      <div><b>Carga inicial incluida</b><span>Te cargamos alumnos, actividades y precios.</span></div>
+      <div><b>Tus datos son tuyos</b><span>Si te vas, te los pasamos en Excel.</span></div>
+    </div>
+  </div>
+  <div class="pie"><span data-nombre></span><span>4</span></div>
+</section>
+
+<!-- 5. NFC y contacto -->
+<section class="hoja">
+  <div class="cont">
+    <div class="nfc">
+      <div>
+        <h2>Acercá el celular a la máquina</h2>
+        <p>En el plan Premium pegamos una tarjeta NFC en cada máquina. El alumno acerca el celular y ve cómo se hace el ejercicio, con su animación. Sin bajar ninguna app.</p>
+      </div>
+      <div class="chipnfc">NFC</div>
+    </div>
+    <div class="contacto" style="margin-top:auto">
+      <h2>Probalo una semana en tu gimnasio.</h2>
+      <p>Escribinos y te armamos tu dirección el mismo día.</p>
+      <div class="datos">
+        <div class="dato"><small>WhatsApp</small><span id="wa"></span></div>
+        <div class="dato"><small>Web</small><span id="web"></span></div>
+      </div>
+    </div>
+  </div>
+  <div class="pie"><span>Un producto de <span data-empresa></span></span><span>5</span></div>
+</section>
+
+<script src="../compartido/config.js"></script>
+<script src="../compartido/catalogo.js"></script>
+<script>
+  (() => {
+    const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const pesos = (n) => "$" + Number(n || 0).toLocaleString("es-AR");
+    document.querySelectorAll("[data-nombre]").forEach((n) => (n.textContent = CONFIG.nombreSistema));
+    document.querySelectorAll("[data-empresa]").forEach((n) => (n.textContent = CONFIG.empresa));
+    document.querySelectorAll("[data-anio]").forEach((n) => (n.textContent = new Date().getFullYear()));
+    document.title = `${CONFIG.nombreSistema} · Presentación`;
+
+    const planes = [["basico", "verde"], ["pro", "azul"], ["premium", "rojo"]];
+    const porId = Object.fromEntries(CATALOGO.FUNCIONES.map((f) => [f.id, f]));
+
+    document.getElementById("grupos").innerHTML = Object.entries(CATALOGO.GRUPOS).map(([gr, titulo]) =>
+      `<div class="grupo"><h3>${esc(titulo)}</h3>${CATALOGO.FUNCIONES.filter((f) => f.grupo === gr).map((f) => `
+        <div class="func"><div><strong>${esc(f.nombre)}</strong>${f.lista ? "" : '<span class="pronto">Próximamente</span>'}<small>${esc(f.detalle)}</small></div>
+          <span class="pts">${planes.map(([p, c]) => `<i class="${CATALOGO.PLANES[p].funciones.includes(f.id) ? "on" : ""}" style="--c:var(--${c})"></i>`).join("")}</span></div>`).join("")}</div>`).join("");
+
+    const frases = { basico: "Para el gimnasio chico que quiere cobrar a tiempo.", pro: "Para el gimnasio con varias actividades y profes.", premium: "Todo, más lo que hace que tus alumnos vuelvan." };
+    document.getElementById("planes").innerHTML = planes.map(([id, c]) => {
+      const p = CATALOGO.PLANES[id];
+      return `<article class="plan ${id === "pro" ? "destacado" : ""}" style="--c:var(--${c})">
+        <header><h3>${esc(p.nombre)}</h3><p class="frase">${frases[id]}</p><p class="precio num">${pesos(p.precio)}<small> /mes</small></p></header>
+        <ul>${p.funciones.map((f) => porId[f]).filter(Boolean).map((f) => `<li class="${f.lista ? "" : "prox"}">${esc(f.nombre)}${f.lista ? "" : " (próx.)"}</li>`).join("")}</ul>
+      </article>`;
+    }).join("");
+    const r = CATALOGO.PLANES.basicoRutinas;
+    if (r) document.getElementById("nota-rutinas").textContent = `¿Solo necesitás rutinas? El Básico también viene en versión ${r.nombre} (${pesos(r.precio)}/mes): ${r.funciones.map((f) => porId[f]?.nombre.toLowerCase()).join(" y ")}.`;
+
+    const w = CONFIG.whatsappVentas;
+    document.getElementById("wa").textContent = w.startsWith("549") ? `+54 9 ${w.slice(3, 7)} ${w.slice(7, 9)}-${w.slice(9)}` : w;
+    document.getElementById("web").textContent = CONFIG.webVentas || "Consultá por WhatsApp";
+  })();
+</script>
+</body>
+</html>

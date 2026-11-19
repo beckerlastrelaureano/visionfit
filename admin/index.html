@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Panel de gimnasios</title>
+<link rel="icon" href="../app/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css?v=5">
+</head>
+<body>
+
+<!-- Ingreso -->
+<main id="vista-login" class="login" hidden>
+  <form id="form-login" class="login-caja">
+    <div class="login-marca"><span class="disco" aria-hidden="true"></span><span data-nombre-sistema></span></div>
+    <h1>Consola de gimnasios</h1>
+    <p class="login-sub">Acceso de <span data-empresa></span></p>
+    <label>Email <input type="email" name="email" autocomplete="username" required></label>
+    <label>Contraseña <input type="password" name="clave" autocomplete="current-password" required></label>
+    <button class="btn btn-principal" type="submit">Entrar</button>
+    <p class="error" id="login-error" role="alert"></p>
+    <p class="ayuda" id="login-ayuda"></p>
+  </form>
+</main>
+
+<!-- Consola -->
+<div id="vista-panel" class="consola" hidden>
+  <aside class="lateral" aria-label="Menú">
+    <div class="lateral-marca">
+      <span class="disco" aria-hidden="true"></span>
+      <div><strong data-nombre-sistema></strong><small>Consola de <span data-empresa></span></small></div>
+    </div>
+    <nav class="lateral-nav">
+      <a href="#/gimnasios" data-vista="gimnasios"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V9l9-6 9 6v12h-6v-7H9v7z"/></svg>Gimnasios</a>
+      <a href="#/funciones" data-vista="funciones"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>Funciones</a>
+      <a href="#/planes" data-vista="planes"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>Planes</a>
+      <a href="#/marketing" data-vista="marketing"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14V10l12-5v14L4 14zM8 15l1 5h3l-1-4"/></svg>Marketing<span class="contador" id="contador-leads" hidden></span></a>
+    </nav>
+    <div class="lateral-pie">
+      <span class="chip-demo" id="chip-demo" hidden>Modo demo</span>
+      <p class="lateral-usuario" id="usuario"></p>
+      <button class="btn-texto" id="btn-salir" type="button">Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <main class="principal" id="principal" tabindex="-1"></main>
+</div>
+
+<!-- Ficha de un gimnasio -->
+<div class="capa" id="capa-ficha" hidden>
+  <aside class="ficha" role="dialog" aria-modal="true" aria-labelledby="ficha-titulo">
+    <div id="ficha"></div>
+  </aside>
+</div>
+
+<!-- Alta de gimnasio -->
+<div class="capa capa-centro" id="capa-nuevo" hidden>
+  <form class="modal" id="form-nuevo" role="dialog" aria-modal="true" aria-labelledby="nuevo-titulo">
+    <h2 id="nuevo-titulo">Nuevo gimnasio</h2>
+    <label>Nombre del gimnasio <input name="nombre" required maxlength="60"></label>
+    <label>Dirección de la app <span class="prefijo"><span id="prefijo-enlace"></span><input name="gid" required pattern="[a-z0-9\-]{3,40}" maxlength="40"></span></label>
+    <p class="ayuda">Solo minúsculas, números y guiones. No se puede cambiar después.</p>
+    <div class="fila">
+      <label>Plan <select name="plan" id="nuevo-plan"></select></label>
+      <label>Arranca como
+        <select name="estado">
+          <option value="prueba">Prueba gratis</option>
+          <option value="activo">Activo (ya pagó)</option>
+        </select>
+      </label>
+    </div>
+    <div class="fila">
+      <label>Dueño <input name="dueno" maxlength="60"></label>
+      <label>DNI del dueño <input name="duenoDni" inputmode="numeric" required pattern="[0-9]{6,9}" maxlength="9"></label>
+    </div>
+    <p class="ayuda">Con ese DNI el dueño entra a la app y crea su contraseña la primera vez.</p>
+    <div class="fila">
+      <label>WhatsApp <input name="whatsapp" inputmode="tel" maxlength="30"></label>
+      <label>Precio mensual ($) <input name="precio" type="number" min="0" step="500"></label>
+    </div>
+    <p class="error" id="nuevo-error" role="alert"></p>
+    <div class="acciones">
+      <button class="btn" type="button" data-cerrar>Cancelar</button>
+      <button class="btn btn-principal" type="submit">Crear gimnasio</button>
+    </div>
+  </form>
+</div>
+
+<div class="aviso" id="aviso" role="status" hidden></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="../compartido/config.js?v=5"></script>
+<script src="../compartido/catalogo.js?v=4"></script>
+<script src="../compartido/base.js?v=4"></script>
+<script src="admin.js?v=3"></script>
+</body>
+</html>
