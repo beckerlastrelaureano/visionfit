@@ -18,7 +18,7 @@
  * con carpeta de repositorio (usuario.github.io/repo/focus).
  */
 (function () {
-  var RESERVADAS = ["admin", "app", "compartido", "sitio", "404.html", "index.html"];
+  var RESERVADAS = ["admin", "app", "compartido", "sitio", "demo", "404.html", "index.html"];
   var partes = location.pathname.split("/").filter(Boolean);
   var gid = decodeURIComponent(partes.pop() || "").toLowerCase();
   if (!/^[a-z0-9-]{3,40}$/.test(gid) || RESERVADAS.indexOf(gid) !== -1) return;

@@ -19,7 +19,7 @@
   const principal = () => $("#principal");
 
   const TEXTO_ESTADO = { activo: "Activo", prueba: "En prueba", suspendido: "Suspendido", pruebaVencida: "Prueba vencida" };
-  const RESERVADAS = ["admin", "app", "compartido", "sitio"];
+  const RESERVADAS = ["admin", "app", "compartido", "sitio", "demo"];
   const TOTAL_FUNCIONES = CATALOGO.FUNCIONES.length;
 
   let gimnasios = [];

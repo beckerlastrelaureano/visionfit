@@ -60,10 +60,13 @@ const App = (() => {
       Datos.iniciar(GID);
       estado.gym = await Datos.publico(estado.plataforma);
       CONFIG.actividades = estado.gym.actividades;
-      try { localStorage.setItem('atlas-ultimo-gimnasio', GID); } catch { /* sin almacenamiento: no pasa nada */ }
+      if (GID !== 'demo') try { localStorage.setItem('atlas-ultimo-gimnasio', GID); } catch { /* sin almacenamiento: no pasa nada */ }
     } catch (e) { console.error(e); return mostrarError(e); }
     aplicarMarca();
     window.addEventListener('hashchange', enrutar);
+    // Página /demo: entra directo con el rol que se eligió ahí (?como=dueno|profe|alumno).
+    const como = new URLSearchParams(location.search).get('como');
+    if (Datos.modo === 'demo' && GID === 'demo' && como) Datos.entrarDemo(como);
     Datos.onSesion((s) => { estado.sesion = s; enrutar(); });
   }
 

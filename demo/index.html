@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision · Demo</title>
+<meta name="description" content="Probá Vision como dueño, profe o alumno, con datos de ejemplo. Sin registrarte.">
+<meta name="theme-color" content="#050607">
+<link rel="icon" href="../app/icono.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../sitio/sitio.css?v=3">
+<link rel="stylesheet" href="demo.css?v=2">
+</head>
+<body>
+
+<header class="nav">
+  <a class="logo" href="../" data-nombre-sistema>Vision</a>
+  <nav aria-label="Secciones">
+    <a href="../#funciones">Funciones</a>
+    <a href="../#planes">Planes</a>
+    <a href="../#preguntas">Preguntas</a>
+  </nav>
+  <a class="btn btn-chico" data-whatsapp="Hola! Vi la demo de Vision y quiero probarlo en mi gimnasio." href="../#planes">Quiero probarlo</a>
+</header>
+
+<main class="demo">
+  <section class="demo-panel">
+    <h1>Probá Vision</h1>
+    <p class="demo-bajada">Es la app real con datos de ejemplo. Elegí con quién entrar y qué plan ver. Podés tocar todo: cargar alumnos, cobrar, armar rutinas. Nada de lo que hagas acá se guarda en ningún gimnasio.</p>
+
+    <h2 class="demo-titulo">Entrar como</h2>
+    <div class="selector" role="tablist" aria-label="Rol" id="roles">
+      <button type="button" role="tab" data-como="dueno">Dueño</button>
+      <button type="button" role="tab" data-como="profe">Profe</button>
+      <button type="button" role="tab" data-como="alumno">Alumno</button>
+    </div>
+
+    <h2 class="demo-titulo">Con el plan</h2>
+    <div class="selector" role="tablist" aria-label="Plan" id="planes"></div>
+
+    <div class="demo-detalle" id="detalle" aria-live="polite"></div>
+
+    <div class="demo-acciones">
+      <a class="btn btn-borde btn-chico" id="pantalla-completa" target="_blank" rel="noopener">Abrir en pantalla completa</a>
+      <button class="btn btn-borde btn-chico" type="button" id="reiniciar">Volver a los datos de ejemplo</button>
+    </div>
+  </section>
+
+  <section class="demo-telefono" aria-label="App de ejemplo">
+    <div class="marco">
+      <iframe id="app" title="App de Vision con datos de ejemplo" loading="eager"></iframe>
+    </div>
+    <p class="demo-nota">Datos inventados. Los nombres, DNI y cuotas son de ejemplo.</p>
+  </section>
+</main>
+
+<footer class="pie">
+  <span><span data-nombre-sistema>Vision</span> · un producto de <span data-empresa>Becker Design</span></span>
+  <a href="../">Volver a la página de Vision</a>
+</footer>
+
+<script src="../compartido/config.js?v=5"></script>
+<script src="../compartido/catalogo.js?v=4"></script>
+<script src="demo.js?v=1"></script>
+</body>
+</html>

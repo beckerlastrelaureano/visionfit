@@ -98,7 +98,17 @@ const BASE = (() => {
       },
       async salir() { localStorage.removeItem(CLAVE_SESION); avisarSesion(); },
       async esAdmin() { return !!sesion(); },
-      async obtenerGimnasio(gid) { await esperar(); return leer().gimnasios[gid] || null; },
+      async obtenerGimnasio(gid) {
+        await esperar();
+        // Gimnasio de la página /demo: siempre activo, con el plan que se eligió ahí (?plan=).
+        if (gid === "demo") {
+          const plan = new URLSearchParams(location.search).get("plan");
+          const id = CATALOGO.PLANES[plan] ? plan : "premium";
+          return { nombre: "Tu Gimnasio", logo: "", acento: "#2f6b6b", plan: id, estado: "activo", venceAlta: null,
+            funciones: CATALOGO.funcionesDePlan(id), creado: hoy(), actualizado: Date.now() };
+        }
+        return leer().gimnasios[gid] || null;
+      },
       async listarGimnasios() {
         await esperar();
         const d = leer();

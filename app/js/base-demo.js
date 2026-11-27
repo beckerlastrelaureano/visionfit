@@ -159,6 +159,9 @@ const BaseDemo = (() => {
     location.reload();
   }
 
-  return { modo: 'demo', dniDueno: () => duenoDni, iniciar, obtener, listar, guardar, actualizar, agregar, borrar,
+  // Solo para la página /demo: entra sin contraseña con una cuenta de ejemplo.
+  function entrarDirecto(usuario) { if (usuario) sessionStorage.setItem(CLAVE_SESION, usuario); }
+
+  return { modo: 'demo', dniDueno: () => duenoDni, entrarDirecto, iniciar, obtener, listar, guardar, actualizar, agregar, borrar,
     onAuth, login, salirAuth, crearCuenta, crearCuentaAparte, cambiarClave, reiniciar };
 })();

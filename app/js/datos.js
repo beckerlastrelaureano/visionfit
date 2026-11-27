@@ -396,6 +396,12 @@ const Datos = (() => {
   return { get modo() { return base.modo; }, reiniciarDemo: () => base.reiniciar(), iniciar, onSesion, identificar,
     entrarAlumno, entrarConClave, crearClaveProfe, darPin, marcarClave, crearClaveDueno, salir, esDelDueno,
     dniDuenoDemo: () => base.dniDueno?.() || '',
+    // Página /demo: entra directo como dueño, profe o alumno de ejemplo (solo modo demo).
+    entrarDemo(como) {
+      if (base.modo !== 'demo' || !base.entrarDirecto) return;
+      const usuario = { dueno: base.dniDueno(), profe: '28555666', alumno: cuentaAlumno('28999111', 1) }[como];
+      base.entrarDirecto(usuario);
+    },
     cambiarClave: (dni, actual, nueva) => base.cambiarClave(dni, actual, nueva),
     listarAlumnos, guardarAlumno, cargarAlumno, sumarActividad, acomodarCuotas, borrarAlumno, obtenerAlumno, asignarRutina, anotarEnTurno, guardarTelefono, ponerAlDia, negocio, guardarNegocio, aplicarPrecios,
     publico, guardarPublico, listarEquipo, guardarProfe, borrarProfe,

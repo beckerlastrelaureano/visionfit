@@ -121,14 +121,26 @@
     <thead><tr><th scope="col">Función</th>${columnas.map((c) => `<th scope="col">${esc(c.nombre)}</th>`).join("")}</tr></thead>
     <tbody>${filas}</tbody>`;
 
-  // ------------------------------------------------------------ aparición suave
-  const reducir = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!reducir && "IntersectionObserver" in window) {
-    const obs = new IntersectionObserver((entradas) => {
-      entradas.forEach((e) => {
-        if (e.isIntersecting) { e.target.classList.add("visible"); obs.unobserve(e.target); }
-      });
-    }, { threshold: 0.12 });
-    document.querySelectorAll(".bloque, .cierre").forEach((el) => { el.classList.add("aparece"); obs.observe(el); });
-  }
+  // ------------------------------------------------------------ funciones en detalle
+  // Texto largo de cada función lista (las "próximamente" usan el texto corto del catálogo).
+  const LARGO = {
+    alumnos: "Ficha de cada alumno con su DNI, celular, actividades y cuota. El sistema calcula la cuota según las actividades y los combos que armaste, registra cada cobro y corre el vencimiento solo. En el inicio ves quién está al día, a quién le vence esta semana y quién debe.",
+    actividades: "Cargás tus actividades (musculación, funcional, spinning, pilates o las que tengas), sus horarios y el cupo de cada turno. Cada alumno queda anotado en sus turnos y ve su próxima clase en el celular.",
+    equipo: "Cada profe entra con su DNI y su contraseña y ve solo sus actividades y sus alumnos. Recepción puede dar de alta alumnos sin ver la plata del gimnasio. El dueño ve todo.",
+    asistencia: "El profe toma lista por turno desde el celular, en segundos. Los alumnos de sala registran su día desde su rutina. Vos ves quién vino hoy y quién hace más de una semana que no viene.",
+    reparto: "Definís qué porcentaje de lo que cobra cada actividad le corresponde a cada profe. A fin de mes el sistema te muestra cuánto se recaudó por actividad, cuánto le toca a cada profe y cuánto ya le pagaste.",
+    rutinas: "El profe arma la rutina por días, con series, repeticiones y descanso, y se la asigna al alumno. El alumno la sigue en el celular, anota los kilos que levanta y puede descargarla en PDF.",
+    ejercicios: "Un banco de más de 1.000 ejercicios con animación para armar rutinas rápido. Si falta alguno, el gimnasio puede sumar los suyos.",
+    whatsapp: "En el inicio aparece la lista de quién debe o tiene la cuota por vencer, con un botón que abre WhatsApp con el mensaje ya escrito: nombre, monto y vencimiento."
+  };
+  const listas = CATALOGO.FUNCIONES.filter((f) => f.lista);
+  const pronto = CATALOGO.FUNCIONES.filter((f) => !f.lista);
+  const planesDe = (id) => VISIBLES.filter((v) => CATALOGO.PLANES[v.id].funciones.includes(id)).map((v) => CATALOGO.PLANES[v.id].nombre);
+  $("#funciones-detalle").innerHTML = listas.map((f) => `
+    <article class="func-detalle">
+      <h3>${esc(f.nombre)}</h3>
+      <p>${esc(LARGO[f.id] || f.detalle)}</p>
+      <p class="func-planes">Incluida en: ${planesDe(f.id).map(esc).join(", ")}</p>
+    </article>`).join("");
+  $("#funciones-pronto").innerHTML = pronto.map((f) => `<li><b>${esc(f.nombre)}</b>: ${esc(f.detalle)}</li>`).join("");
 })();
