@@ -45,16 +45,17 @@ const CATALOGO = (() => {
   // Qué funciones trae cada plan. Lo que no figura viene apagado.
   const PLANES = {
     basico: {
-      nombre: "Básico", precio: 10000,
+      nombre: "Básico", precio: 20000,
       funciones: ["alumnos", "whatsapp"]
     },
     basicoRutinas: {
-      nombre: "Básico Rutinas", precio: 10000,
+      nombre: "Básico Rutinas", precio: 20000,
       funciones: ["rutinas", "ejercicios"]
     },
+    // Pro no trae actividades con turnos ni pagos a profes: eso es de Premium.
     pro: {
       nombre: "Pro", precio: 29000,
-      funciones: ["alumnos", "actividades", "equipo", "asistencia", "reparto", "reportes",
+      funciones: ["alumnos", "equipo", "asistencia", "reportes",
         "rutinas", "ejercicios", "fichaInicial", "whatsapp"]
     },
     premium: {

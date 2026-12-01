@@ -232,7 +232,7 @@
         <div class="func"><div><strong>${esc(f.nombre)}</strong>${f.lista ? "" : '<span class="pronto">Próximamente</span>'}<small>${esc(f.detalle)}</small></div>
           <span class="pts">${planes.map(([p, c]) => `<i class="${CATALOGO.PLANES[p].funciones.includes(f.id) ? "on" : ""}" style="--c:var(--${c})"></i>`).join("")}</span></div>`).join("")}</div>`).join("");
 
-    const frases = { basico: "Para el gimnasio chico que quiere cobrar a tiempo.", pro: "Para el gimnasio con varias actividades y profes.", premium: "Todo, más lo que hace que tus alumnos vuelvan." };
+    const frases = { basico: "Para el gimnasio chico que quiere cobrar a tiempo.", pro: "Para el gimnasio con profes, asistencia y rutinas.", premium: "Todo: actividades con turnos, pagos a profes y más." };
     document.getElementById("planes").innerHTML = planes.map(([id, c]) => {
       const p = CATALOGO.PLANES[id];
       return `<article class="plan ${id === "pro" ? "destacado" : ""}" style="--c:var(--${c})">

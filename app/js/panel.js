@@ -252,7 +252,7 @@ const Panel = (() => {
 
   // Clases con turno; Musculación con la lista simple, como Gym App.
   const panelActividad = (cont, id, alumnos, turnos) =>
-    (actividadDe(id)?.tipo === 'clase' ? panelTurnos(cont, id, alumnos, turnos) : panelLista(cont, id, alumnos));
+    (actividadDe(id)?.tipo === 'clase' && UI.activa('actividades') ? panelTurnos(cont, id, alumnos, turnos) : panelLista(cont, id, alumnos));
 
   async function asistencia(cont, param) {
     const { sesion } = estado;
@@ -399,7 +399,7 @@ const Panel = (() => {
     }
     // Un tilde por cada turno de las actividades elegidas.
     function pintarTurnos() {
-      const clases = leerEleccion(f, 'act').filter((id) => actividadDe(id)?.tipo === 'clase');
+      const clases = UI.activa('actividades') ? leerEleccion(f, 'act').filter((id) => actividadDe(id)?.tipo === 'clase') : [];
       $('#turnos-alumno', d).innerHTML = clases.map((id) => {
         const propios = turnos.filter((t) => t.actividad === id).sort((x, y) => x.dia - y.dia || x.hora.localeCompare(y.hora));
         return campo(`Turnos de ${nombreActividad(id)}`, propios.length ? `<div class="eleccion">${propios.map((t) => {

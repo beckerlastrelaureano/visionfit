@@ -36,7 +36,7 @@
       add(tiene("alumnos"), "Cobro de cuotas, vencimientos y quién debe, de un vistazo.");
       add(tiene("whatsapp"), "Lista para avisar por WhatsApp a quien debe o le vence la cuota.");
       add(tiene("actividades"), "Actividades con turnos, horarios y cupos.");
-      add(tiene("asistencia"), "Asistencia del día y de cada clase.");
+      add(tiene("asistencia"), tiene("actividades") ? "Asistencia del día y de cada clase." : "Asistencia del día.");
       add(tiene("equipo"), "Profes y recepción, cada uno con su acceso.");
       add(tiene("reparto"), "Cuánto le corresponde a cada profe a fin de mes.");
       add(tiene("rutinas"), "Rutinas para cada alumno.");

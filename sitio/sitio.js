@@ -75,8 +75,8 @@
   // Planes que se muestran como tarjeta (Básico Rutinas va como variante del Básico).
   const VISIBLES = [
     { id: "basico", frase: "Para el gimnasio chico que quiere cobrar a tiempo." },
-    { id: "pro", frase: "Para el gimnasio con varias actividades y profes.", destacado: true },
-    { id: "premium", frase: "Todo, más la experiencia que hace que tus alumnos vuelvan." }
+    { id: "pro", frase: "Para el gimnasio con profes, asistencia y rutinas.", destacado: true },
+    { id: "premium", frase: "Todo: actividades con turnos, pagos a profes y lo que hace que tus alumnos vuelvan." }
   ];
   const porId = Object.fromEntries(CATALOGO.FUNCIONES.map((f) => [f.id, f]));
 
