@@ -12,13 +12,30 @@ const UI = (() => {
   // ¿El gimnasio tiene activa esta función? (interruptores del panel de Becker Design)
   const activa = (id) => Boolean(estado.plataforma?.funciones?.[id]);
 
-  const nombreActividad = (id) => CONFIG.actividades.find((a) => a.id === id)?.nombre || id;
+  // Tope del plan (alumnos, profes, actividades). null = sin tope.
+  const tope = (id) => CATALOGO.topeDe(estado.plataforma, id);
+  // ¿Con lo que ya hay cargado entra uno más? Si no, avisa y devuelve false.
+  function hayLugar(id, cargados) {
+    const n = tope(id);
+    if (n === null || cargados < n) return true;
+    const t = CATALOGO.TOPES.find((x) => x.id === id);
+    U.aviso(n === 0 ? `Tu plan no incluye ${t.varios}. Consultá para pasar a un plan mayor.`
+      : `Llegaste al tope de tu plan: ${n} ${n === 1 ? t.uno : t.varios}. Consultá para ampliarlo.`, 'error', 6000);
+    return false;
+  }
+
+  // Las actividades que se usan: las que no están apagadas, hasta el tope del plan.
+  // El resto queda guardado (estado.gym.actividades) por si vuelve a un plan mayor.
+  const actividadesEnUso = () => estado.gym.actividades.filter((a) => !a.apagada).slice(0, tope('actividades') ?? undefined);
+
+  const nombreActividad = (id) => actividadDe(id)?.nombre || id;
   const nombresActividades = (ids) => (ids || []).map(nombreActividad).join(' + ');
   const iniciales = (nombre) => (nombre || '?').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
   const porNombre = (a, b) => a.nombre.localeCompare(b.nombre, 'es');
   const primerNombre = (nombre) => (nombre || '').split(' ')[0];
 
-  const actividadDe = (id) => CONFIG.actividades.find((a) => a.id === id);
+  // Busca también entre las apagadas: puede haber alumnos o turnos de antes.
+  const actividadDe = (id) => CONFIG.actividades.find((a) => a.id === id) || estado.gym?.actividades?.find((a) => a.id === id);
   const actividadesDeClase = () => CONFIG.actividades.filter((a) => a.tipo === 'clase');
   const usaRutinas = (ids) => (ids || []).some((id) => actividadDe(id)?.rutinas);
   const turnosVisibles = () => Datos.listarTurnos(estado.sesion.rol === 'profe' ? estado.sesion.actividades : undefined);
@@ -42,6 +59,7 @@ const UI = (() => {
     document.body.style.setProperty('--acento', g.acento);
     document.body.classList.toggle('claro', g.tema === 'claro');
     document.title = g.nombre;
+    Instalacion.preparar(g);
   }
 
   // Encabezado de cada sección. "migas" es un texto o HTML ya seguro.
@@ -67,7 +85,10 @@ const UI = (() => {
     `<div class="campo"><label>${esc(etiqueta)}</label>${control}${ayuda ? `<small class="t-tenue">${esc(ayuda)}</small>` : ''}</div>`;
 
   // Elegir una o varias actividades.
-  function eleccionActividades(nombre, elegidas = [], actividades = CONFIG.actividades) {
+  // Si algo ya tenía elegida una actividad apagada, se muestra igual: así no se pierde al guardar.
+  function eleccionActividades(nombre, elegidas = []) {
+    const apagadas = estado.gym.actividades.filter((a) => elegidas.includes(a.id) && !CONFIG.actividades.some((x) => x.id === a.id));
+    const actividades = [...CONFIG.actividades, ...apagadas.map((a) => ({ ...a, nombre: `${a.nombre} (apagada)` }))];
     return `<div class="eleccion">${actividades.map((a) => `<label>
       <input type="checkbox" name="${nombre}" value="${a.id}" ${elegidas.includes(a.id) ? 'checked' : ''}><span class="filtro">${esc(a.nombre)}</span></label>`).join('')}</div>`;
   }
@@ -82,5 +103,5 @@ const UI = (() => {
   }
 
   return { estado, actividadDe, actividadesDeClase, usaRutinas, turnosVisibles, textoTurno, nombreActividad, nombresActividades, iniciales, porNombre, primerNombre, chipCuota, avatar, logoGym,
-    aplicarMarca, cabecera, conCarga, campo, eleccionActividades, leerEleccion, panelVacio, dato, activa };
+    aplicarMarca, cabecera, conCarga, campo, eleccionActividades, leerEleccion, panelVacio, dato, activa, tope, hayLugar, actividadesEnUso };
 })();

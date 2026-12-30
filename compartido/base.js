@@ -6,6 +6,7 @@
  *   gimnasios/{gid}            Lo que la app del gimnasio necesita leer al abrir.
  *                              { nombre, logo, acento, plan, estado, venceAlta,
  *                                funciones: { alumnos: true, rutinas: false, ... },
+ *                                topes: { alumnos: 30, profes: 0, actividades: 1 },  (null = sin tope)
  *                                creado, actualizado }
  *                              estado: "prueba" | "activo" | "suspendido"
  *   facturacion/{gid}          Solo Becker Design. { dueno, duenoDni, whatsapp, precio, vencePago, notas }
@@ -21,7 +22,7 @@
  */
 
 // Lo que se exporta de un gimnasio (la promesa de "si te vas, te pasamos tus datos").
-const COLECCIONES_EXPORTAR = ["alumnos", "contactos", "pagos", "asistencias", "visitas", "turnos", "rutinas", "equipo", "pagosProfes"];
+const COLECCIONES_EXPORTAR = ["alumnos", "contactos", "pagos", "asistencias", "visitas", "turnos", "rutinas", "equipo", "pagosProfes", "ingresos", "progreso"];
 
 const BASE = (() => {
   const hoy = () => new Date().toISOString().slice(0, 10);
@@ -44,10 +45,11 @@ const BASE = (() => {
         nombre, logo: "", acento, plan, estado,
         venceAlta: estado === "prueba" ? sumarDias(h, CONFIG.diasPrueba) : null,
         funciones: CATALOGO.funcionesDePlan(plan),
+        topes: CATALOGO.topesDePlan(plan),
         creado: h, actualizado: Date.now(), ...extra
       });
       const focus = gym("Gimnasio Focus", "#e4572e", "basico", "activo");
-      focus.funciones.rutinas = true; // extra vendido aparte
+      focus.funciones.asistencia = true; // extra vendido aparte
       return {
         gimnasios: {
           "gimnasio-focus": focus,
@@ -55,9 +57,9 @@ const BASE = (() => {
           "zona-fit": gym("Zona Fit", "#4c7474", "premium", "prueba")
         },
         facturacion: {
-          "gimnasio-focus": { dueno: "Marcos Díaz", duenoDni: "20111222", whatsapp: "2302 41-0000", precio: 10000, vencePago: sumarDias(h, 12), notas: "Pidió rutinas como extra." },
-          "power-house": { dueno: "Laura Gómez", duenoDni: "20111222", whatsapp: "2302 55-0000", precio: 29000, vencePago: sumarDias(h, -3), notas: "" },
-          "zona-fit": { dueno: "Pablo Ruiz", duenoDni: "20111222", whatsapp: "2954 60-0000", precio: 49000, vencePago: null, notas: "Prueba con todo activado." }
+          "gimnasio-focus": { dueno: "Marcos Díaz", duenoDni: "20111222", whatsapp: "2302 41-0000", precio: 25000, vencePago: sumarDias(h, 12), notas: "Pidió asistencia como extra." },
+          "power-house": { dueno: "Laura Gómez", duenoDni: "20111222", whatsapp: "2302 55-0000", precio: 35000, vencePago: sumarDias(h, -3), notas: "" },
+          "zona-fit": { dueno: "Pablo Ruiz", duenoDni: "20111222", whatsapp: "2954 60-0000", precio: 45000, vencePago: null, notas: "Prueba con todo activado." }
         },
         historial: {},
         marketing: { pixelId: "" },
@@ -105,7 +107,7 @@ const BASE = (() => {
           const plan = new URLSearchParams(location.search).get("plan");
           const id = CATALOGO.PLANES[plan] ? plan : "premium";
           return { nombre: "Tu Gimnasio", logo: "", acento: "#2f6b6b", plan: id, estado: "activo", venceAlta: null,
-            funciones: CATALOGO.funcionesDePlan(id), creado: hoy(), actualizado: Date.now() };
+            funciones: CATALOGO.funcionesDePlan(id), topes: CATALOGO.topesDePlan(id), creado: hoy(), actualizado: Date.now() };
         }
         return leer().gimnasios[gid] || null;
       },
@@ -149,6 +151,14 @@ const BASE = (() => {
         if (!d) throw new Error("Este gimnasio todavía no abrió su app en este navegador: no hay datos para exportar.");
         const lista = (col) => Object.entries(d[col] || {}).map(([id, x]) => ({ id, ...x }));
         return Object.fromEntries(COLECCIONES_EXPORTAR.map((c) => [c, lista(c)]));
+      },
+      // Cuánto tiene cargado, para compararlo con los topes.
+      async contarUso(gid) {
+        await esperar();
+        let d = null;
+        try { d = JSON.parse(localStorage.getItem(`atlas-app-demo-${gid}`)); } catch (e) { d = null; }
+        return { alumnos: Object.keys(d?.alumnos || {}).length,
+          profes: Object.values(d?.equipo || {}).filter((e) => (e.rol || "profe") === "profe").length };
       },
       async borrarTodoDemo() { localStorage.removeItem(CLAVE); },
       async obtenerMarketing() { await esperar(); return leer().marketing || { pixelId: "" }; },
@@ -246,6 +256,11 @@ const BASE = (() => {
         const ref = db.collection("gimnasios").doc(gid);
         const listas = await Promise.all(COLECCIONES_EXPORTAR.map((c) => ref.collection(c).get()));
         return Object.fromEntries(COLECCIONES_EXPORTAR.map((c, i) => [c, listas[i].docs.map((x) => ({ id: x.id, ...x.data() }))]));
+      }),
+      contarUso: conError(async (gid) => {
+        const ref = db.collection("gimnasios").doc(gid);
+        const [alumnos, equipo] = await Promise.all([ref.collection("alumnos").get(), ref.collection("equipo").get()]);
+        return { alumnos: alumnos.size, profes: equipo.docs.filter((d) => (d.data().rol || "profe") === "profe").length };
       }),
       listarHistorial: conError(async (gid) => {
         const s = await db.collection("gimnasios").doc(gid).collection("historial")

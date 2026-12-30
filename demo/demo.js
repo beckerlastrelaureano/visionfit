@@ -15,7 +15,7 @@
     a.target = "_blank"; a.rel = "noopener";
   });
 
-  const PLANES = ["basico", "pro", "premium"];
+  const PLANES = CATALOGO.enVenta().map((p) => p.id);
   const COLOR = { basico: "#2e8b57", pro: "#2457a6", premium: "#c0392b" };
   let como = "dueno";
   let plan = "pro";
@@ -30,8 +30,10 @@
   // Qué puede hacer cada rol con el plan elegido (solo funciones listas).
   function queVe() {
     const lista = [];
+    const topes = CATALOGO.PLANES[plan].topes;
     const add = (cond, texto) => { if (cond) lista.push(texto); };
     if (como === "dueno") {
+      add(true, `${CATALOGO.textosTopes(topes).join(" · ")}.`);
       add(tiene("alumnos"), "Alta de alumnos con su celular y sus actividades.");
       add(tiene("alumnos"), "Cobro de cuotas, vencimientos y quién debe, de un vistazo.");
       add(tiene("whatsapp"), "Lista para avisar por WhatsApp a quien debe o le vence la cuota.");
@@ -39,6 +41,8 @@
       add(tiene("asistencia"), tiene("actividades") ? "Asistencia del día y de cada clase." : "Asistencia del día.");
       add(tiene("equipo"), "Profes y recepción, cada uno con su acceso.");
       add(tiene("reparto"), "Cuánto le corresponde a cada profe a fin de mes.");
+      add(tiene("reportes"), "Reportes del mes: cobros, altas y quién no renovó.");
+      add(tiene("ingresoQR"), "Cartel con QR para la puerta y la lista de quién fue llegando.");
       add(tiene("rutinas"), "Rutinas para cada alumno.");
       add(tiene("ejercicios"), "Banco de ejercicios con animación.");
     } else if (como === "profe") {
@@ -47,11 +51,13 @@
       add(tiene("actividades"), "Ve sus turnos y anota alumnos en cada horario.");
       add(true, "Ve solo a los alumnos de sus actividades.");
       add(tiene("rutinas"), "Arma y asigna rutinas.");
+      add(tiene("progreso"), "Mira el progreso de cada alumno.");
       add(tiene("ejercicios"), "Elige ejercicios del banco con animación.");
     } else {
       add(tiene("alumnos"), "Su cuota: cuánto paga y cuándo vence.");
       add(tiene("rutinas"), "Su rutina del día, ejercicio por ejercicio, con animación, series y descanso.");
       add(tiene("rutinas"), "Anota los kilos que levanta y marca su asistencia.");
+      add(tiene("progreso"), "Su progreso en gráficos: peso, medidas y kilos por ejercicio.");
       add(tiene("actividades"), "Su próxima clase y las clases del mes.");
       add(tiene("whatsapp"), "Un botón para escribirle al gimnasio.");
     }
@@ -60,8 +66,8 @@
 
   const PIES = {
     dueno: "Entraste con el DNI del dueño de ejemplo.",
-    profe: "Entraste como Diego, profe de Musculación y Funcional.",
-    alumno: "Entraste como Juan, alumno de Musculación, con su PIN."
+    profe: "Entraste como Diego, un profe de ejemplo.",
+    alumno: "Entraste como Juan, un alumno de ejemplo, con su PIN."
   };
 
   function pintar() {
@@ -69,15 +75,15 @@
     $("#planes").innerHTML = PLANES.map((id) => {
       const p = CATALOGO.PLANES[id];
       return `<button type="button" role="tab" data-plan="${id}" aria-selected="${id === plan}" style="--c:${COLOR[id]}">
-        <span class="punto"></span>${esc(p.nombre)} <small>${pesos(p.precio)}</small></button>`;
+        <span class="punto"></span>${pesos(p.precio)}</button>`;
     }).join("");
 
     const lista = queVe();
-    const nombrePlan = CATALOGO.PLANES[plan].nombre;
+    const { precio, frase } = CATALOGO.PLANES[plan];
     const rol = { dueno: "El dueño", profe: "El profe", alumno: "El alumno" }[como];
     $("#detalle").innerHTML = lista
-      ? `<h2>${rol} con el plan ${esc(nombrePlan)}</h2><ul>${lista.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><p class="demo-pie">${PIES[como]}</p>`
-      : `<h2>El plan ${esc(nombrePlan)} no incluye acceso para profes</h2><p>Es para el gimnasio que lo maneja solo el dueño. Con el plan Pro, cada profe tiene su propio panel.</p>`;
+      ? `<h2>${rol} con el plan de ${pesos(precio)}</h2><p>${esc(frase)}</p><ul>${lista.map((t) => `<li>${esc(t)}</li>`).join("")}</ul><p class="demo-pie">${PIES[como]}</p>`
+      : `<h2>El plan de ${pesos(precio)} no incluye acceso para profes</h2><p>Es para quien trabaja solo. Con el de ${pesos(CATALOGO.PLANES.pro.precio)}, cada profe tiene su propio panel.</p>`;
 
     const url = new URL(`../app/?g=demo&demo&plan=${plan}&como=${como}`, location.href).href;
     $("#pantalla-completa").href = url;
@@ -91,7 +97,7 @@
   $("#planes").addEventListener("click", (e) => { const b = e.target.closest("[data-plan]"); if (b) { plan = b.dataset.plan; pintar(); } });
   $("#reiniciar").addEventListener("click", () => {
     try {
-      localStorage.removeItem("atlas-app-demo-demo");
+      PLANES.forEach((id) => localStorage.removeItem(`atlas-app-demo-demo-${id}`));
       sessionStorage.removeItem("atlas-app-demo-sesion-demo");
     } catch { /* nada que borrar */ }
     pintar();

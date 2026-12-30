@@ -2,11 +2,11 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<title>Vision · Presentación</title>
+<title>Power Gym · Presentación</title>
 <!--
   Folleto de venta (A4). Se exporta a PDF con:
     msedge --headless --print-to-pdf=folleto.pdf --no-pdf-header-footer folleto.html
-  Planes, precios y funciones salen de compartido/catalogo.js.
+  Planes, precios y funciones salen de compartido/catalogo.js?v=8.
 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -77,8 +77,7 @@
   .planes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4mm; }
   .plan { border: 1px solid var(--caucho); border-radius: 3mm; overflow: hidden; display: flex; flex-direction: column; }
   .plan header { padding: 5mm; border-bottom: 1.6mm solid var(--c); }
-  .plan h3 { font-size: 14pt; }
-  .plan .frase { color: var(--acero); font-size: 9pt; margin-top: 1mm; min-height: 9mm; }
+  .plan h3 { font-size: 11pt; line-height: 1.3; min-height: 15mm; }
   .plan .precio { font-size: 20pt; font-weight: 800; margin-top: 2mm; }
   .plan .precio small { font-size: 9pt; font-weight: 400; color: var(--acero); }
   .plan ul { list-style: none; margin: 0; padding: 3.5mm 5mm 4mm; display: grid; gap: 1.2mm; font-size: 9pt; }
@@ -162,9 +161,9 @@
       <p class="intro" style="margin-top:2mm">Cada función se activa según tu plan. Los puntos muestran en qué plan viene.</p>
     </div>
     <div class="leyenda">
-      <span><i style="background:var(--verde)"></i>Básico</span>
-      <span><i style="background:var(--azul)"></i>Pro</span>
-      <span><i style="background:var(--rojo)"></i>Premium</span>
+      <span><i style="background:var(--verde)"></i><b data-precio="basico" style="font-weight:inherit"></b></span>
+      <span><i style="background:var(--azul)"></i><b data-precio="pro" style="font-weight:inherit"></b></span>
+      <span><i style="background:var(--rojo)"></i><b data-precio="premium" style="font-weight:inherit"></b></span>
       <span style="color:var(--amarillo);font-weight:650">Próximamente: se suma sin costo extra</span>
     </div>
     <div class="grupos" id="grupos"></div>
@@ -180,7 +179,6 @@
       <p class="intro" style="margin-top:2mm">Precio mensual en pesos argentinos.</p>
     </div>
     <div class="planes" id="planes"></div>
-    <p class="intro" id="nota-rutinas" style="font-size:9.5pt"></p>
     <div class="condiciones">
       <div><b>Sin contrato</b><span>Si un mes no lo usás, no lo pagás.</span></div>
       <div><b>Prueba de 7 días</b><span>Completa, con datos de ejemplo.</span></div>
@@ -197,7 +195,7 @@
     <div class="nfc">
       <div>
         <h2>Acercá el celular a la máquina</h2>
-        <p>En el plan Premium pegamos una tarjeta NFC en cada máquina. El alumno acerca el celular y ve cómo se hace el ejercicio, con su animación. Sin bajar ninguna app.</p>
+        <p>Próximamente, en el plan de <b data-precio="premium" style="font-weight:inherit"></b>: una tarjeta NFC en cada máquina. El alumno acerca el celular y ve cómo se hace el ejercicio, con su animación. Sin bajar ninguna app.</p>
       </div>
       <div class="chipnfc">NFC</div>
     </div>
@@ -213,8 +211,8 @@
   <div class="pie"><span>Un producto de <span data-empresa></span></span><span>5</span></div>
 </section>
 
-<script src="../compartido/config.js"></script>
-<script src="../compartido/catalogo.js"></script>
+<script src="../compartido/config.js?v=8"></script>
+<script src="../compartido/catalogo.js?v=8"></script>
 <script>
   (() => {
     const esc = (t) => String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -232,17 +230,14 @@
         <div class="func"><div><strong>${esc(f.nombre)}</strong>${f.lista ? "" : '<span class="pronto">Próximamente</span>'}<small>${esc(f.detalle)}</small></div>
           <span class="pts">${planes.map(([p, c]) => `<i class="${CATALOGO.PLANES[p].funciones.includes(f.id) ? "on" : ""}" style="--c:var(--${c})"></i>`).join("")}</span></div>`).join("")}</div>`).join("");
 
-    const frases = { basico: "Para el gimnasio chico que quiere cobrar a tiempo.", pro: "Para el gimnasio con profes, asistencia y rutinas.", premium: "Todo: actividades con turnos, pagos a profes y más." };
     document.getElementById("planes").innerHTML = planes.map(([id, c]) => {
       const p = CATALOGO.PLANES[id];
       return `<article class="plan ${id === "pro" ? "destacado" : ""}" style="--c:var(--${c})">
-        <header><h3>${esc(p.nombre)}</h3><p class="frase">${frases[id]}</p><p class="precio num">${pesos(p.precio)}<small> /mes</small></p></header>
-        <ul>${p.funciones.map((f) => porId[f]).filter(Boolean).map((f) => `<li class="${f.lista ? "" : "prox"}">${esc(f.nombre)}${f.lista ? "" : " (próx.)"}</li>`).join("")}</ul>
+        <header><h3>${esc(p.frase)}</h3><p class="precio num">${pesos(p.precio)}<small> /mes</small></p></header>
+        <ul>${CATALOGO.textosTopes(p.topes).map((t) => `<li><b>${esc(t)}</b></li>`).join("")}${p.funciones.map((f) => porId[f]).filter(Boolean).map((f) => `<li class="${f.lista ? "" : "prox"}">${esc(f.nombre)}${f.lista ? "" : " (próx.)"}</li>`).join("")}</ul>
       </article>`;
     }).join("");
-    const r = CATALOGO.PLANES.basicoRutinas;
-    if (r) document.getElementById("nota-rutinas").textContent = `¿Solo necesitás rutinas? El Básico también viene en versión ${r.nombre} (${pesos(r.precio)}/mes): ${r.funciones.map((f) => porId[f]?.nombre.toLowerCase()).join(" y ")}.`;
-
+    document.querySelectorAll("[data-precio]").forEach((n) => (n.textContent = pesos(CATALOGO.PLANES[n.dataset.precio].precio)));
     const w = CONFIG.whatsappVentas;
     document.getElementById("wa").textContent = w.startsWith("549") ? `+54 9 ${w.slice(3, 7)} ${w.slice(7, 9)}-${w.slice(9)}` : w;
     document.getElementById("web").textContent = CONFIG.webVentas || "Consultá por WhatsApp";

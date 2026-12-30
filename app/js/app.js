@@ -32,12 +32,14 @@ const App = (() => {
     { id: 'alumnos', nombre: 'Alumnos', icono: 'alumnos', ver: Panel.alumnos, solo: 'dueno', funcion: ['alumnos', 'rutinas'] },
     { id: 'cargar', nombre: 'Alumnos', icono: 'alumnos', ver: Panel.cargaAlumnos, solo: 'carga', funcion: 'equipo' },
     { id: 'asistencia', nombre: 'Asistencia', icono: 'calendario', ver: Panel.asistencia, solo: ['dueno', 'profe'], funcion: 'asistencia' },
+    { id: 'ingreso', nombre: 'Ingreso', icono: 'qr', ver: Ingreso.panel, solo: ['dueno', 'profe'], funcion: 'ingresoQR' },
     { id: 'mis-alumnos', nombre: 'Mis alumnos', icono: 'alumnos', ver: Panel.misAlumnos, solo: 'profe', funcion: 'equipo' },
     { id: 'rutinas', nombre: 'Rutinas', icono: 'rutinas', ver: Rutinas.rutinas, activa: conRutinas, funcion: 'rutinas' },
     { id: 'ejercicios', nombre: 'Ejercicios', icono: 'pesa', ver: Rutinas.ejercicios, activa: conRutinas, funcion: 'ejercicios' },
     { id: 'clases', nombre: 'Clases', icono: 'tabla', ver: Clases.clases, activa: conClases, funcion: 'actividades' },
     { id: 'precios', nombre: 'Precios', icono: 'plata', ver: Panel.precios, solo: 'dueno', funcion: 'alumnos' },
     { id: 'cuadro', nombre: 'Cuadro', icono: 'tendencia', ver: Panel.cuadro, solo: 'dueno', funcion: 'reparto' },
+    { id: 'reportes', nombre: 'Reportes', icono: 'archivo', ver: Reportes.reportes, solo: 'dueno', funcion: 'reportes' },
     { id: 'profes', nombre: 'Profes', icono: 'profes', ver: Panel.profes, solo: 'dueno', funcion: 'equipo' },
     { id: 'ajustes', nombre: 'Ajustes del gimnasio', icono: 'ajustes', ver: Ajustes.ajustes, solo: 'dueno' },
   ];
@@ -57,9 +59,9 @@ const App = (() => {
       if (situacion === 'suspendido') return mostrarBloqueo('App en pausa', 'El servicio de este gimnasio está suspendido. Consultá con la administración.', estado.plataforma);
       if (situacion === 'pruebaVencida') return mostrarBloqueo('Terminó la prueba', 'La prueba gratis de este gimnasio terminó. Consultá con la administración para seguir usándola.', estado.plataforma);
       // 2) Los datos del gimnasio (gimnasios/{gid}/...).
-      Datos.iniciar(GID);
+      Datos.iniciar(GID, estado.plataforma);
       estado.gym = await Datos.publico(estado.plataforma);
-      CONFIG.actividades = estado.gym.actividades;
+      CONFIG.actividades = UI.actividadesEnUso();
       if (GID !== 'demo') try { localStorage.setItem('atlas-ultimo-gimnasio', GID); } catch { /* sin almacenamiento: no pasa nada */ }
     } catch (e) { console.error(e); return mostrarError(e); }
     aplicarMarca();
@@ -90,7 +92,7 @@ const App = (() => {
       if (seccion === 'instalar') return vistaInstalar();
       const { sesion } = estado;
       if (!sesion) return vistaDni();
-      if (sesion.rol === 'alumno') return await VistaAlumno.mostrar(raiz(), sesion);
+      if (sesion.rol === 'alumno') return await VistaAlumno.mostrar(raiz(), sesion, seccion === 'ingreso');
       const lista = seccionesDe(sesion.rol);
       if (!lista.length) throw new Error('Sin secciones');
       const activa = lista.find((s) => s.id === seccion) || lista[0];
@@ -152,7 +154,7 @@ const App = (() => {
 
   function vistaDni(error = '') {
     marcoIngreso(`<form class="col" id="f-dni">
-      <p class="t-suave" style="text-align:center">Entrá con tu DNI</p>
+      <p class="t-suave" style="text-align:center">${location.hash === '#/ingreso' && UI.activa('ingresoQR') ? 'Para registrar tu ingreso, entrá con tu DNI' : 'Entrá con tu DNI'}</p>
       ${campo('DNI', '<input class="input t-num" name="dni" inputmode="numeric" autocomplete="off" required autofocus placeholder="Sin puntos ni espacios">')}
       ${error ? `<p class="error">${esc(error)}</p>` : ''}
       <button class="btn btn-primario btn-ancho">Entrar ${ic('der')}</button></form>
@@ -189,7 +191,7 @@ const App = (() => {
   function vistaPin(dni, cuenta) {
     marcoIngreso(`<form class="col" id="f-pin">
       <p class="t-suave" style="text-align:center">DNI ${esc(dni)}</p>
-      ${campo('Tu PIN', '<input class="input t-num pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" pattern="[0-9]{4}" required autofocus placeholder="4 números">', 'Te lo da el gimnasio. Si no lo tenés o te lo olvidaste, pedilo ahí.')}
+      ${campo('Tu PIN', '<input class="input t-num pin" name="pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="4" pattern="[0-9]{4}" required autofocus placeholder="4 números">', 'Te lo da el gimnasio. Si no lo tenés o te lo olvidaste, pedilo ahí. En este celular vas a quedar con la sesión abierta.')}
       <button class="btn btn-primario btn-ancho">Entrar</button>
       <button type="button" class="link" id="volver">Volver</button></form>`);
     const f = $('#f-pin');

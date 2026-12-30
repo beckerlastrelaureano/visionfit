@@ -316,3 +316,9 @@ select.estado-lead { width: auto; padding: .25rem .4rem; font-size: .84rem; }
   .ocultar-tel { display: none; }
   .login { background: var(--tiza); }
 }
+
+/* Topes por gimnasio (alumnos, profes, actividades) */
+.topes-titulo { margin: .6rem 0 0; font-size: .78rem; color: var(--acero); font-weight: 700; }
+.topes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; align-items: end; }
+.topes-plan { margin: .4rem 0 0; font-size: .82rem; color: var(--acero); }
+@media (max-width: 520px) { .topes { grid-template-columns: 1fr; } }

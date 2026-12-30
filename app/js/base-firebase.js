@@ -21,6 +21,8 @@
  *   turnos/{id}        { dia, hora, actividad, profe, cupo }  (los anotados están en alumnos.turnos)
  *   marcas/{fecha_turno_dni} { fecha, turnoId, dni }  (el alumno lee acá sus propias clases)
  *   visitas/{fecha_dni} { dni, fecha, dia, hora, por }  (asistencia que registra el alumno)
+ *   ingresos/{fecha_dni} { dni, fecha, hora }  (llegada registrada con el QR de la puerta)
+ *   progreso/{dni}     { medidas, cargas }  (lo escribe el alumno, ver progreso.js)
  *
  * Cada persona del equipo tiene UNA cuenta "DNI@<CONFIG.dominioCuentas>", la
  * misma en todos los gimnasios. Los alumnos no tienen cuenta.
@@ -30,6 +32,10 @@ const BaseFirebase = (() => {
   const DOMINIO = CONFIG.dominioCuentas;
   let auth, db, authAparte, prefijo = '';
   const col = (nombre) => db.collection(prefijo + nombre);
+
+  const RECORDADO = 'atlas-alumno-recordado';
+  const duracion = (recordar) => firebase.auth.Auth.Persistence[recordar ? 'LOCAL' : 'SESSION'];
+  const recordar = (si) => { if (si) localStorage.setItem(RECORDADO, 'si'); else localStorage.removeItem(RECORDADO); };
 
   const email = (dni) => `${dni}@${DOMINIO}`;
 
@@ -62,8 +68,9 @@ const BaseFirebase = (() => {
     const app = firebase.apps.find((a) => a.name === 'gimnasio') || firebase.initializeApp(CONFIG.firebase, 'gimnasio');
     auth = app.auth();
     db = app.firestore();
-    // La sesión dura hasta cerrar la app.
-    auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+    // La sesión del dueño y los profes dura hasta cerrar la app. La del alumno queda
+    // guardada en su celular, para que el ingreso con QR no le pida el PIN cada vez.
+    auth.setPersistence(duracion(localStorage.getItem(RECORDADO) === 'si'));
     const aparte = firebase.apps.find((a) => a.name === 'aparte') || firebase.initializeApp(CONFIG.firebase, 'aparte');
     authAparte = aparte.auth();
   }
@@ -90,9 +97,18 @@ const BaseFirebase = (() => {
     auth.onAuthStateChanged((u) => cb(u ? u.email.split('@')[0] : null));
   }
 
-  const login = conError((dni, clave) => auth.signInWithEmailAndPassword(email(dni), clave));
-  const salirAuth = conError(() => auth.signOut());
-  const crearCuenta = conError((dni, clave) => auth.createUserWithEmailAndPassword(email(dni), clave));
+  const login = conError(async (dni, clave) => {
+    const esAlumno = dni.startsWith('al-');
+    await auth.setPersistence(duracion(esAlumno));
+    await auth.signInWithEmailAndPassword(email(dni), clave);
+    recordar(esAlumno);
+  });
+  const salirAuth = conError(async () => { await auth.signOut(); recordar(false); });
+  const crearCuenta = conError(async (dni, clave) => {
+    await auth.setPersistence(duracion(false));
+    await auth.createUserWithEmailAndPassword(email(dni), clave);
+    recordar(false);
+  });
 
   // Crea la cuenta de un profe sin cerrar la sesión del dueño.
   const crearCuentaAparte = conError(async (dni, clave) => {

@@ -1,13 +1,15 @@
 /**
  * vista-alumno.js — Lo que ve el alumno: su cuota y su rutina del día.
- * El alumno no tiene cuenta. Los pesos que anota quedan en su celular.
+ * Los pesos que anota quedan en su celular y, si el gimnasio tiene Progreso,
+ * también en progreso/{dni}.
  */
 
 const VistaAlumno = (() => {
   const { $, $$, esc, ic } = U;
   const { estado, nombresActividades, primerNombre, chipCuota, conCarga, logoGym, avatar } = UI;
 
-  let raiz, alumno, rutina, visitas, catalogo, turnos, clases;
+  let raiz, alumno, rutina, visitas, catalogo, turnos, clases, ingresos;
+  let progreso = null; // null: el gimnasio no tiene la función o no se pudo leer
   let temporizador = null;
 
   const clavePesos = () => `atlas-pesos-${alumno.dni}`;
@@ -16,6 +18,16 @@ const VistaAlumno = (() => {
   }
   function guardarPeso(ejId, kg) {
     try { localStorage.setItem(clavePesos(), JSON.stringify({ ...leerPesos(), [ejId]: kg })); } catch { /* sin espacio: no pasa nada */ }
+  }
+
+  // Guarda en la base el peso de hoy de un ejercicio, para los gráficos.
+  function anotarCarga(e, texto) {
+    const kg = Progreso.aNumero(texto, Progreso.KG_MAX);
+    if (texto && kg === null) return U.aviso('Los kilos tienen que ser un número', 'error');
+    guardarPeso(e.ejId, texto);
+    if (!progreso) return;
+    progreso = Progreso.conCargaDeHoy(progreso, e.ejId, e.nombre, kg);
+    Datos.guardarProgreso(alumno.dni, progreso).catch((err) => U.aviso(err.message, 'error'));
   }
 
   const hoyRegistrada = () => visitas.find((v) => v.fecha === U.hoy());
@@ -39,7 +51,7 @@ const VistaAlumno = (() => {
     const est = U.estadoCuota(alumno.vence);
     const wa = U.linkWhatsapp(estado.gym.whatsapp, `Hola! Soy ${alumno.nombre}, te escribo por mi cuota.`);
     const mes = U.mesActual();
-    const delMes = visitas.filter((v) => v.fecha.startsWith(mes)).length;
+    const delMes = new Set([...visitas.map((v) => v.fecha).filter((f) => f.startsWith(mes)), ...ingresos]).size;
     const ultima = [...visitas].sort((a, b) => b.fecha.localeCompare(a.fecha))[0];
     const toca = rutina ? diaQueToca() : 0;
 
@@ -63,10 +75,12 @@ const VistaAlumno = (() => {
         </div>
         <button class="btn btn-secundario" id="completa">Ver rutina completa</button>
         <button class="btn btn-secundario" id="pdf">${ic('descargar')}Descargar rutina en PDF</button>` : (UI.activa('rutinas') && UI.usaRutinas(alumno.actividades) ? '<p class="t-suave">Todavía no tenés una rutina. Consultá con tu profe.</p>' : '')}
+      ${progreso ? `<button class="btn btn-secundario" id="progreso">${ic('tendencia')}Mi progreso</button>` : ''}
       ${wa ? `<a class="btn btn-primario" href="${esc(wa)}" target="_blank" rel="noopener">Escribirle al gimnasio</a>` : ''}
       <a class="btn btn-fantasma" href="#/instalar">${ic('celular')}Instalar la app</a>`);
 
     $$('[data-dia]', raiz).forEach((b) => b.addEventListener('click', () => pintarDia(Number(b.dataset.dia))));
+    if (progreso) $('#progreso').addEventListener('click', pintarProgreso);
     if (rutina) {
       $('#completa').addEventListener('click', pintarCompleta);
       $('#pdf').addEventListener('click', imprimir);
@@ -112,7 +126,7 @@ const VistaAlumno = (() => {
         const series = Math.max(1, parseInt(e.series, 10) || 1);
         return `<article class="tarjeta ej-card" data-ej="${n}">${imagenDe(e)}
           <div><strong>${esc(e.nombre)}</strong><span class="sub">${esc(e.series)} × ${esc(e.reps)}${e.desc ? ` · Descanso ${esc(e.desc)} s` : ''}</span></div>
-          <div class="campo" style="max-width:130px"><label>Peso (kg)</label><input class="input t-num" inputmode="decimal" data-peso="${esc(e.ejId)}" value="${esc(pesos[e.ejId] || '')}"></div>
+          <div class="campo" style="max-width:130px"><label>Peso (kg)</label><input class="input t-num" inputmode="decimal" data-peso="${n}" value="${esc(pesos[e.ejId] || (Progreso.ultimaCarga(progreso, e.ejId) ?? '').toString().replace('.', ','))}"></div>
           <div><span class="etq">Series hechas</span><div class="series" style="margin-top:6px">${Array.from({ length: series }, (_, s) => `<button type="button" class="serie" data-desc="${esc(e.desc)}">${s + 1}</button>`).join('')}</div></div>
         </article>`;
       }).join('') || '<p class="t-suave">Este día no tiene ejercicios. Consultá con tu profe.</p>'}
@@ -122,7 +136,7 @@ const VistaAlumno = (() => {
            <p class="t-tenue" style="font-size:12px;text-align:center">Si no terminaste, tu profe te marca la asistencia.</p>`}`);
 
     $('#volver').addEventListener('click', () => { pararDescanso(); pintarInicio(); });
-    $$('[data-peso]', raiz).forEach((c) => c.addEventListener('change', () => guardarPeso(c.dataset.peso, c.value.trim())));
+    $$('[data-peso]', raiz).forEach((c) => c.addEventListener('change', () => anotarCarga(dia.ejercicios[Number(c.dataset.peso)], c.value.trim())));
     $$('.serie', raiz).forEach((b) => b.addEventListener('click', () => {
       b.classList.toggle('hecha');
       if (b.classList.contains('hecha')) empezarDescanso(parseInt(b.dataset.desc, 10) || 0);
@@ -135,6 +149,28 @@ const VistaAlumno = (() => {
       pararDescanso();
       pintarInicio();
     }));
+  }
+
+  function pintarProgreso() {
+    marco(`<button class="link" id="volver" style="align-self:flex-start;padding-left:0">‹ Volver al inicio</button>
+      <h1 class="t-titulo" style="font-size:26px">Mi progreso</h1><div class="col" id="caja-progreso" style="gap:16px"></div>`);
+    $('#volver').addEventListener('click', pintarInicio);
+    Progreso.montar($('#caja-progreso'), progreso, async (nuevos) => {
+      await Datos.guardarProgreso(alumno.dni, nuevos);
+      progreso = nuevos;
+    });
+  }
+
+  // Llegó escaneando el QR de la puerta.
+  function pintarIngreso(ingreso) {
+    const est = U.estadoCuota(alumno.vence);
+    marco(`<section class="panel col" style="padding:28px 18px;gap:12px;align-items:center;text-align:center">
+        <span class="chip chip-verde">${ic('check')}Ingreso registrado</span>
+        <h1 class="t-titulo" style="font-size:26px">¡Hola, ${esc(primerNombre(alumno.nombre))}!</h1>
+        <p class="t-suave">${ingreso.repetido ? 'Ya habías registrado tu ingreso hoy a las' : 'Llegaste a las'} <strong class="t-num">${esc(ingreso.hora)}</strong></p></section>
+      ${UI.activa('alumnos') ? `<section class="panel col" style="padding:18px;gap:10px"><div class="fila" style="justify-content:space-between"><h2 class="t-titulo">Tu cuota</h2>${chipCuota(est)}</div><p class="t-suave">${esc(est.detalle)}</p></section>` : ''}
+      <button class="btn btn-primario" id="seguir">${rutina ? 'Ver mi rutina' : 'Ir al inicio'}</button>`);
+    $('#seguir').addEventListener('click', pintarInicio);
   }
 
   function pararDescanso() {
@@ -196,7 +232,7 @@ const VistaAlumno = (() => {
     window.print();
   }
 
-  async function mostrar(contenedor, sesion) {
+  async function mostrar(contenedor, sesion, llega = false) {
     raiz = contenedor;
     alumno = await Datos.obtenerAlumno(sesion.dni);
     // Rutina y clases aparecen solo si el gimnasio tiene esas funciones activas.
@@ -208,8 +244,22 @@ const VistaAlumno = (() => {
     visitas = v;
     catalogo = c;
     turnos = t.filter(Boolean);
-    clases = await Datos.clasesDelMes(alumno.dni, turnos);
-    pintarInicio();
+    progreso = null;
+    [clases, ingresos] = await Promise.all([Datos.clasesDelMes(alumno.dni, turnos), Datos.ingresosDelAlumno(alumno.dni),
+      // Si no se puede leer queda en null: así nunca se pisa lo guardado con datos vacíos.
+      UI.activa('progreso') ? Datos.obtenerProgreso(alumno.dni).then((p) => { progreso = p || Progreso.vacio(); }).catch(console.error) : null]);
+    if (!llega) return pintarInicio();
+    // Se saca "ingreso" de la dirección para que recargar no lo repita.
+    history.replaceState(null, '', '#/');
+    if (!UI.activa('ingresoQR')) return pintarInicio();
+    try {
+      const ingreso = await Datos.registrarIngreso(alumno.dni);
+      if (!ingresos.includes(ingreso.fecha)) ingresos.push(ingreso.fecha);
+      pintarIngreso(ingreso);
+    } catch (e) {
+      pintarInicio();
+      U.aviso(`No se registró tu ingreso. ${e.message}`, 'error', 7000);
+    }
   }
 
   return { mostrar };

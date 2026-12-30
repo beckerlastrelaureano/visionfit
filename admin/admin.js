@@ -20,6 +20,8 @@
 
   const TEXTO_ESTADO = { activo: "Activo", prueba: "En prueba", suspendido: "Suspendido", pruebaVencida: "Prueba vencida" };
   const RESERVADAS = ["admin", "app", "compartido", "sitio", "demo"];
+  // "A medida" aparece recién cuando hay alguna función en ese grupo.
+  const gruposConFunciones = () => Object.entries(CATALOGO.GRUPOS).filter(([gr]) => CATALOGO.FUNCIONES.some((f) => f.grupo === gr));
   const TOTAL_FUNCIONES = CATALOGO.FUNCIONES.length;
 
   let gimnasios = [];
@@ -209,7 +211,7 @@
     const enlace = enlaceApp(gid);
     const scroll = $(".ficha").scrollTop;
 
-    const grupos = Object.entries(CATALOGO.GRUPOS).map(([gr, titulo]) => {
+    const grupos = gruposConFunciones().map(([gr, titulo]) => {
       const filas = CATALOGO.FUNCIONES.filter((x) => x.grupo === gr).map((fn) => {
         const on = !!g.funciones?.[fn.id];
         let marca = "";
@@ -224,8 +226,8 @@
       return `<h4>${titulo}</h4>${filas}`;
     }).join("");
 
-    const opcionesPlan = Object.entries(CATALOGO.PLANES).map(([id, p]) =>
-      `<option value="${id}" ${id === g.plan ? "selected" : ""}>${esc(p.nombre)} · ${pesos(p.precio)}</option>`).join("");
+    const opcionesPlan = Object.entries(CATALOGO.PLANES).filter(([id, p]) => !p.retirado || id === g.plan).map(([id, p]) =>
+      `<option value="${id}" ${id === g.plan ? "selected" : ""}>${p.retirado ? esc(p.nombre) : `${pesos(p.precio)} · ${esc(p.frase)}`}</option>`).join("");
 
     const botones = [];
     if (g.estado !== "activo") botones.push('<button class="btn btn-principal btn-chico" data-accion="activar">Activar (pagó)</button>');
@@ -269,7 +271,16 @@
         <section class="seccion">
           <div class="seccion-cab"><h3>Plan y funciones</h3><span class="medidor"><i style="--p:${Math.round((activas(g) / TOTAL_FUNCIONES) * 100)}%"></i>${activas(g)} de ${TOTAL_FUNCIONES}</span></div>
           <select id="ficha-plan" aria-label="Plan">${opcionesPlan}</select>
-          <p class="ayuda">Cambiar de plan vuelve las funciones a las del plan. Después podés sumar extras o quitar funciones sueltas.</p>
+          <p class="ayuda">Cambiar de plan vuelve las funciones y los topes a los del plan. Después podés sumar extras o quitar funciones sueltas.</p>
+          <h4 class="topes-titulo">Topes</h4>
+          <div class="topes">${CATALOGO.TOPES.map((t) => {
+            const n = CATALOGO.topeDe(g, t.id);
+            const distinto = n !== CATALOGO.topesDePlan(g.plan)[t.id];
+            return `<label>${esc(t.nombre)}${distinto ? ' <span class="etiqueta marca-func etq-extra">A medida</span>' : ""}
+              <input type="number" min="0" step="1" inputmode="numeric" placeholder="Sin tope" data-tope="${t.id}" value="${n ?? ""}"></label>`;
+          }).join("")}</div>
+          <p class="ayuda">Vacío = sin tope. Bajar un tope no borra nada: el gimnasio conserva lo cargado y no puede sumar más.</p>
+          <div class="acciones izq"><button class="btn btn-chico" data-accion="uso">Ver cuánto usa</button><span class="ayuda" id="uso" role="status"></span></div>
           <div class="lista-func">${grupos}</div>
         </section>
 
@@ -336,11 +347,17 @@
     const g = gimnasios.find((x) => x.gid === abierto);
     const t = e.target;
     if (t.dataset.funcion) return cambiarFuncion(g, t.dataset.funcion, t.checked);
+    if (t.dataset.tope) {
+      const n = t.value.trim() === "" ? null : Math.max(0, Math.floor(Number(t.value) || 0));
+      const topes = { ...Object.fromEntries(CATALOGO.TOPES.map((x) => [x.id, CATALOGO.topeDe(g, x.id)])), [t.dataset.tope]: n };
+      const nombre = CATALOGO.TOPES.find((x) => x.id === t.dataset.tope).nombre;
+      return cambiar(g.gid, { topes }, "Tope", `${nombre}: ${n === null ? "sin tope" : n}`);
+    }
     if (t.id === "ficha-plan") {
       const plan = CATALOGO.PLANES[t.value];
       const medida = CATALOGO.excepciones(g).length;
-      if (medida && !confirm(`Este gimnasio tiene ${medida} funciones a medida. Al pasar a ${plan.nombre} se pierden. ¿Seguir?`)) { t.value = g.plan; return; }
-      return cambiar(g.gid, { plan: t.value, funciones: CATALOGO.funcionesDePlan(t.value) }, "Plan", `pasó a ${plan.nombre}`);
+      if ((medida || CATALOGO.topesAMedida(g)) && !confirm(`Este gimnasio tiene funciones o topes a medida. Al pasar al ${plan.nombre.toLowerCase()} quedan los del plan. ¿Seguir?`)) { t.value = g.plan; return; }
+      return cambiar(g.gid, { plan: t.value, funciones: CATALOGO.funcionesDePlan(t.value), topes: CATALOGO.topesDePlan(t.value) }, "Plan", `pasó al ${plan.nombre.toLowerCase()}`);
     }
     if (t.dataset.fact) {
       const campo = t.dataset.fact;
@@ -378,6 +395,15 @@
         const nuevo = BASE.sumarDias(desde, 30);
         return cambiarFacturacion(gid, { vencePago: nuevo }, `+1 mes, pagado hasta ${fecha(nuevo)}`);
       }
+      case "uso":
+        b.disabled = true;
+        try {
+          const u = await BASE.contarUso(gid);
+          const parte = (id) => `${u[id]} de ${CATALOGO.topeDe(g, id) ?? "sin tope"}`;
+          if ($("#uso")) $("#uso").textContent = `Alumnos: ${parte("alumnos")} · Profes: ${parte("profes")}`;
+        } catch (err) { avisar(err.message, true); }
+        finally { b.disabled = false; }
+        return;
       case "exportar":
         b.disabled = true;
         try {
@@ -394,11 +420,11 @@
   const COLOR_PLAN = { basico: "verde", basicoRutinas: "verde", pro: "azul", premium: "rojo" };
 
   function vistaFunciones() {
-    const planes = ["basico", "pro", "premium"];
+    const planes = CATALOGO.enVenta().map((p) => p.id);
     const listas = CATALOGO.FUNCIONES.filter((f) => f.lista).length;
     const cabGyms = gimnasios.map((g) => `<th class="col-gym" scope="col" title="${esc(g.nombre)}">${esc(g.nombre)}</th>`).join("");
 
-    const filas = Object.entries(CATALOGO.GRUPOS).map(([gr, titulo]) => {
+    const filas = gruposConFunciones().map(([gr, titulo]) => {
       const fs = CATALOGO.FUNCIONES.filter((f) => f.grupo === gr);
       return `<tr class="grupo"><th colspan="${3 + gimnasios.length}" scope="colgroup">${titulo}</th></tr>` + fs.map((f) => {
         const enGyms = gimnasios.filter((g) => g.funciones?.[f.id]).length;
@@ -427,7 +453,7 @@
       <div class="leyenda">
         <span><i style="background:var(--teal)"></i>Incluida en su plan</span>
         <span><i style="background:var(--amarillo)"></i>Extra, fuera de su plan</span>
-        <span><span class="dots"><span class="on" style="--c:var(--verde)"></span><span class="on" style="--c:var(--azul)"></span><span class="on" style="--c:var(--rojo)"></span></span>Básico, Pro y Premium</span>
+        <span><span class="dots"><span class="on" style="--c:var(--verde)"></span><span class="on" style="--c:var(--azul)"></span><span class="on" style="--c:var(--rojo)"></span></span>${planes.map((p) => esc(planDe(p).nombre)).join(", ").replace(/, ([^,]*)$/, " y $1")}</span>
       </div>
       ${gimnasios.length ? "" : '<p class="nota">Cuando crees gimnasios, aparece una columna por cada uno.</p>'}`;
 
@@ -442,12 +468,13 @@
   function vistaPlanes() {
     const porId = Object.fromEntries(CATALOGO.FUNCIONES.map((f) => [f.id, f]));
     principal().innerHTML = `
-      ${cabecera("Planes", "Qué trae cada plan, cuánto cuesta y cuántos gimnasios lo usan.")}
-      <div class="planes">${Object.entries(CATALOGO.PLANES).map(([id, p]) => {
+      ${cabecera("Planes", "Qué trae cada plan, sus topes, cuánto cuesta y cuántos gimnasios lo usan.")}
+      <div class="planes">${CATALOGO.enVenta().map((p) => {
+        const id = p.id;
         const usan = gimnasios.filter((g) => g.plan === id);
         const ingreso = usan.filter((g) => estadoEfectivo(g) === "activo").reduce((s, g) => s + Number(g.facturacion.precio || 0), 0);
         return `<article class="plan-col" style="--c:var(--${COLOR_PLAN[id] || "acero"})">
-          <header><h2>${esc(p.nombre)}</h2><p class="precio">${pesos(p.precio)}<small> por mes</small></p></header>
+          <header><h2>${esc(p.frase)}</h2><p class="precio">${pesos(p.precio)}<small> por mes</small></p><p class="topes-plan">${CATALOGO.textosTopes(p.topes).map(esc).join(" · ")}</p></header>
           <ul>${p.funciones.map((f) => porId[f]).filter(Boolean).map((f) =>
             `<li><span>${esc(f.nombre)}</span>${f.lista ? "" : '<span class="etiqueta etq-pronto">Próximamente</span>'}</li>`).join("")}</ul>
           <div class="pie-plan">${usan.length} gimnasio${usan.length === 1 ? "" : "s"} con este plan · ${pesos(ingreso)} por mes de los activos</div>
@@ -554,13 +581,18 @@
       Pagos: d.pagos.map((p) => ({ Fecha: p.fecha, DNI: p.dni, Nombre: p.nombre, Monto: p.monto, Meses: p.meses, Concepto: p.concepto || "", "Pagado hasta": p.venceNuevo || "" })),
       Asistencia: [
         ...d.asistencias.flatMap((a) => (a.presentes || []).map((dni) => ({ Fecha: a.fecha, Actividad: a.actividad, DNI: dni, Nombre: nombre[dni] || "", Registró: "Profe" }))),
-        ...d.visitas.map((v) => ({ Fecha: v.fecha, Actividad: "Rutina", DNI: v.dni, Nombre: nombre[v.dni] || "", Registró: "Alumno" }))
+        ...d.visitas.map((v) => ({ Fecha: v.fecha, Actividad: "Rutina", DNI: v.dni, Nombre: nombre[v.dni] || "", Registró: "Alumno" })),
+        ...d.ingresos.map((i) => ({ Fecha: i.fecha, Actividad: "Ingreso", DNI: i.dni, Nombre: nombre[i.dni] || "", Registró: `QR ${i.hora}` }))
       ].sort((x, y) => String(x.Fecha).localeCompare(String(y.Fecha))),
       Turnos: d.turnos.map((t) => ({ Día: ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"][t.dia] || t.dia, Hora: t.hora, Actividad: t.actividad, Profe: t.profe || "", Cupo: t.cupo })),
       Rutinas: d.rutinas.flatMap((r) => (r.dias || []).flatMap((dia, i) => (dia.ejercicios || []).map((e) => ({
         Rutina: r.nombre, Autor: r.autor || "", Día: i + 1, Ejercicio: e.nombre, Series: e.series, Repeticiones: e.reps, "Descanso (s)": e.desc })))),
       Equipo: d.equipo.map((e) => ({ DNI: e.dni, Nombre: e.nombre, Rol: e.rol || "profe", Actividades: lista(e.actividades) })),
-      "Pagos a profes": d.pagosProfes.map((p) => ({ Fecha: p.fecha, Profe: p.profeNombre, Actividad: p.actividad, Período: p.periodo, Monto: p.monto }))
+      "Pagos a profes": d.pagosProfes.map((p) => ({ Fecha: p.fecha, Profe: p.profeNombre, Actividad: p.actividad, Período: p.periodo, Monto: p.monto })),
+      Progreso: d.progreso.flatMap((p) => [
+        ...(p.medidas || []).flatMap(({ fecha, ...m }) => Object.entries(m).map(([id, valor]) => ({ Fecha: fecha, DNI: p.id, Nombre: nombre[p.id] || "", Dato: id, Valor: valor, Unidad: id === "peso" ? "kg" : "cm" }))),
+        ...Object.values(p.cargas || {}).flatMap((c) => c.registros.map((x) => ({ Fecha: x.fecha, DNI: p.id, Nombre: nombre[p.id] || "", Dato: c.nombre, Valor: x.kg, Unidad: "kg" })))
+      ])
     };
     const libro = XLSX.utils.book_new();
     for (const [titulo, filas] of Object.entries(hojas)) {
@@ -571,7 +603,7 @@
 
   // ============================================================ ALTA
   const formNuevo = $("#form-nuevo");
-  $("#nuevo-plan").innerHTML = Object.entries(CATALOGO.PLANES).map(([id, p]) => `<option value="${id}">${esc(p.nombre)} · ${pesos(p.precio)}</option>`).join("");
+  $("#nuevo-plan").innerHTML = CATALOGO.enVenta().map((p) => `<option value="${p.id}">${pesos(p.precio)} · ${esc(p.frase)}</option>`).join("");
   $("#prefijo-enlace").textContent = new URL("../", location.href).host + "/";
   let gidTocado = false;
   formNuevo.nombre.addEventListener("input", () => { if (!gidTocado) formNuevo.gid.value = slug(formNuevo.nombre.value); });
@@ -600,7 +632,7 @@
     const gym = {
       nombre: d.nombre.trim(), logo: "", acento: "#2f6b6b", plan: d.plan, estado: d.estado,
       venceAlta: d.estado === "prueba" ? BASE.sumarDias(hoy, CONFIG.diasPrueba) : null,
-      funciones: CATALOGO.funcionesDePlan(d.plan), creado: hoy, actualizado: Date.now()
+      funciones: CATALOGO.funcionesDePlan(d.plan), topes: CATALOGO.topesDePlan(d.plan), creado: hoy, actualizado: Date.now()
     };
     const fact = {
       dueno: d.dueno.trim(), duenoDni: d.duenoDni.replace(/\D/g, ""), whatsapp: d.whatsapp.trim(), precio: Number(d.precio || 0),

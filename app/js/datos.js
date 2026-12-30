@@ -9,6 +9,7 @@ const Datos = (() => {
   const NEGOCIO_VACIO = { precios: {}, combos: [], porcentajes: {} };
   let avisar = () => {};
   let gid = '';
+  let funciones = {};
 
   // Contraseña PROVISORIA del profe: sirve solo hasta que entra la primera vez
   // y crea la suya (claves/{dni} marca que ya la creó).
@@ -22,9 +23,10 @@ const Datos = (() => {
   const esCuentaAlumno = (usuario) => usuario.startsWith('al-');
 
   // gidGimnasio: el gimnasio abierto (dominio/identificador).
-  function iniciar(gidGimnasio) {
+  function iniciar(gidGimnasio, plataforma) {
     gid = gidGimnasio;
-    base.iniciar(gid);
+    funciones = plataforma?.funciones || {};
+    base.iniciar(gid, plataforma);
   }
 
   // Quién es quién lo dice equipo/{dni} de ESTE gimnasio: rol dueno, profe o carga.
@@ -134,6 +136,8 @@ const Datos = (() => {
   }
 
   async function borrarAlumno(dni) {
+    // Primero sus medidas: si algo falla, el alumno sigue en la lista y se puede reintentar.
+    if (funciones.progreso) await base.borrar('progreso', dni);
     await base.borrar('alumnos', dni);
     await base.borrar('contactos', dni);
     await base.borrar('accesos', dni);
@@ -310,7 +314,7 @@ const Datos = (() => {
   // Quién vino: una fila por persona y día.
   async function presencias(desde, hasta) {
     const rango = { campo: 'fecha', desde, hasta };
-    const [asistencias, visitas] = await Promise.all([base.listar('asistencias', rango), base.listar('visitas', rango)]);
+    const [asistencias, visitas, ingresos] = await Promise.all([base.listar('asistencias', rango), base.listar('visitas', rango), listarIngresos(rango)]);
     const filas = new Map();
     for (const a of asistencias) {
       for (const dni of a.presentes || []) {
@@ -324,8 +328,39 @@ const Datos = (() => {
       const clave = idVisita(v.fecha, v.dni);
       filas.set(clave, { actividades: [], ...filas.get(clave), dni: v.dni, fecha: v.fecha, dia: v.dia, hora: v.hora, por: 'alumno' });
     }
+    for (const i of ingresos) {
+      const clave = idVisita(i.fecha, i.dni);
+      if (!filas.has(clave)) filas.set(clave, { dni: i.dni, fecha: i.fecha, actividades: [], hora: i.hora, por: 'qr' });
+    }
     return [...filas.values()];
   }
+
+  // Ingreso con QR: una marca por alumno y día, aparte del día de rutina.
+  // Si falla (por ejemplo, faltan publicar las reglas), Inicio y Alumnos siguen andando.
+  async function listarIngresos(rango) {
+    if (!funciones.ingresoQR) return [];
+    try { return await base.listar('ingresos', rango); } catch (e) { console.error(e); return []; }
+  }
+  const ingresosDe = (fecha) => base.listar('ingresos', { campo: 'fecha', desde: fecha, hasta: fecha });
+  async function registrarIngreso(dni) {
+    const fecha = U.hoy();
+    const previo = await base.obtener('ingresos', idVisita(fecha, dni));
+    if (previo) return { ...previo, repetido: true };
+    const ingreso = { dni, fecha, hora: U.horaAhora() };
+    await base.guardar('ingresos', idVisita(fecha, dni), ingreso);
+    return ingreso;
+  }
+  // Fechas de este mes en las que el alumno registró su ingreso.
+  async function ingresosDelAlumno(dni) {
+    if (!funciones.ingresoQR) return [];
+    const fechas = Array.from({ length: Number(U.hoy().slice(8)) }, (_, i) => `${U.mesActual()}-${String(i + 1).padStart(2, '0')}`);
+    try { return (await Promise.all(fechas.map((f) => base.obtener('ingresos', idVisita(f, dni))))).filter(Boolean).map((i) => i.fecha); }
+    catch (e) { console.error(e); return []; }
+  }
+
+  // Progreso (ver progreso.js).
+  const obtenerProgreso = (dni) => base.obtener('progreso', dni);
+  const guardarProgreso = (dni, datos) => base.guardar('progreso', dni, datos);
 
   // El alumno no tiene cuenta: registra su día y solo lee sus propias visitas.
   async function registrarVisita(dni, dia) {
@@ -379,6 +414,7 @@ const Datos = (() => {
 
   // Cobros y pagos a profes
   const pagosDelMes = (mes) => base.listar('pagos', rangoDe(mes));
+  const pagosEntre = (desde, hasta) => base.listar('pagos', { campo: 'fecha', desde, hasta });
   const pagosDeAlumno = (dni) => base.listar('pagos', { campo: 'dni', desde: dni, hasta: dni });
 
   async function registrarPago(alumno, { monto, meses, concepto, actividades }, negocioActual) {
@@ -406,6 +442,7 @@ const Datos = (() => {
     listarAlumnos, guardarAlumno, cargarAlumno, sumarActividad, acomodarCuotas, borrarAlumno, obtenerAlumno, asignarRutina, anotarEnTurno, guardarTelefono, ponerAlDia, negocio, guardarNegocio, aplicarPrecios,
     publico, guardarPublico, listarEquipo, guardarProfe, borrarProfe,
     asistencia, guardarAsistencia, asistenciaTurno, guardarAsistenciaTurno, clasesDelMes, asistenciasDelMes, presencias, registrarVisita, visitasDelAlumno,
+    ingresosDe, registrarIngreso, ingresosDelAlumno, obtenerProgreso, guardarProgreso, pagosEntre,
     listarRutinas, obtenerRutina, guardarRutina, borrarRutina, ejercicios, guardarEjercicio, borrarEjercicio, renombrarEjercicio,
     listarTurnos, obtenerTurno, guardarTurno, borrarTurno, pagosDelMes, pagosDeAlumno, registrarPago, listarPagosProfes, registrarPagoProfe };
 })();

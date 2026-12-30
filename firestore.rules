@@ -193,6 +193,27 @@ service cloud.firestore {
           && exists(/databases/$(database)/documents/gimnasios/$(gid)/alumnos/$(request.resource.data.dni));
       }
 
+      // Llegada registrada con el QR de la puerta: una por alumno y día (id = fecha_dni).
+      match /ingresos/{id} {
+        allow get: if esEquipo() || esAlumno(id.split('_')[1]);
+        allow list, delete: if esEquipo();
+        allow create: if activa('ingresoQR') && esAlumno(request.resource.data.dni)
+          && id == request.resource.data.fecha + '_' + request.resource.data.dni
+          && request.resource.data.keys().hasOnly(['dni', 'fecha', 'hora'])
+          && request.resource.data.fecha.matches('[0-9]{4}-[0-9]{2}-[0-9]{2}')
+          && request.resource.data.hora.matches('[0-9]{2}:[0-9]{2}');
+      }
+
+      // Medidas y kilos: los escribe solo el alumno; el dueño y los profes los miran.
+      match /progreso/{dni} {
+        allow get: if esEquipo() || esAlumno(dni);
+        allow create, update: if activa('progreso') && esAlumno(dni)
+          && request.resource.data.keys().hasOnly(['medidas', 'cargas'])
+          && request.resource.data.medidas is list && request.resource.data.medidas.size() <= 200
+          && request.resource.data.cargas is map;
+        allow delete: if esDueno();
+      }
+
       match /asistencias/{id} {
         allow read: if esEquipo();
         allow write: if activa('asistencia') && (esDueno()

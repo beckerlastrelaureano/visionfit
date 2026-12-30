@@ -24,7 +24,7 @@ const Panel = (() => {
     const [alumnos, filas] = await Promise.all([Datos.listarAlumnos({ conContacto: UI.activa('whatsapp') }), Datos.presencias(U.sumarDias(hoy, -60), hoy)]);
     const conEstado = alumnos.map((a) => ({ ...a, est: U.estadoCuota(a.vence), ultima: fechaUltima(filas, a.dni) }));
     const deHoy = filas.filter((f) => f.fecha === hoy);
-    const solos = deHoy.filter((f) => f.por === 'alumno').length;
+    const solos = deHoy.filter((f) => f.por !== 'profe').length;
     const deben = conEstado.filter((a) => ['vencida', 'sin-pago'].includes(a.est.clave));
     const vencen = conEstado.filter((a) => a.est.clave === 'por-vencer').sort((a, b) => a.vence.localeCompare(b.vence));
     const sinVenir = conEstado
@@ -63,8 +63,8 @@ const Panel = (() => {
           ${sinVenir.slice(0, 8).map((a) => filaAlumno(a, a.ultima ? `<span class="t-num t-suave">${haceDias(a.ultima)} días</span>` : '', a.ultima ? `Última vez: ${U.fechaNum(a.ultima)}` : 'Nunca vino')).join('') || panelVacio('Todos vinieron en la última semana.')}</section>
         <section class="panel" style="overflow:hidden"><div class="panel-cab"><h2 class="t-titulo">Vinieron hoy</h2><a class="link" href="#/asistencia">Ver todo</a></div>
           ${deHoy.slice(0, 8).map((f) => filaAlumno({ dni: f.dni, nombre: nombreDe(f.dni) },
-            `<span class="chip ${f.por === 'alumno' ? 'chip-acento' : 'chip-neutro'}">${f.por === 'alumno' ? 'Lo registró' : 'Marcado por el profe'}</span>`,
-            f.dia ? `Hizo el Día ${f.dia} · ${f.hora}` : nombresActividades(f.actividades))).join('') || panelVacio('Todavía no vino nadie hoy.')}</section>
+            `<span class="chip ${f.por === 'profe' ? 'chip-neutro' : 'chip-acento'}">${{ alumno: 'Lo registró', qr: 'Ingreso QR' }[f.por] || 'Marcado por el profe'}</span>`,
+            f.dia ? `Hizo el Día ${f.dia} · ${f.hora}` : f.por === 'qr' ? `Llegó ${f.hora}` : nombresActividades(f.actividades))).join('') || panelVacio('Todavía no vino nadie hoy.')}</section>
         <section class="panel"><div class="panel-cab"><h2 class="t-titulo">Asistencia de los últimos 7 días</h2></div>
           <div class="barras">${dias.map((d, i) => `<div class="barra ${d === hoy ? 'hoy' : ''}"><span class="t-num">${conteo[i]}</span>
             <i style="height:${Math.round((conteo[i] / tope) * 90)}px"></i><span>${d === hoy ? 'Hoy' : U.diaSemana(d)}</span></div>`).join('')}</div></section>
@@ -256,7 +256,7 @@ const Panel = (() => {
 
   async function asistencia(cont, param) {
     const { sesion } = estado;
-    const propias = sesion.rol === 'profe' ? sesion.actividades : CONFIG.actividades.map((a) => a.id);
+    const propias = CONFIG.actividades.map((a) => a.id).filter((id) => sesion.rol !== 'profe' || sesion.actividades.includes(id));
     cont.innerHTML = cabecera({ titulo: 'Asistencia', sub: sesion.rol === 'profe' ? 'Marcá quién vino a tu clase.' : '' });
     if (!propias.length) {
       cont.insertAdjacentHTML('beforeend', '<p class="t-suave">Todavía no tenés actividades asignadas. Avisale al dueño.</p>');
@@ -425,6 +425,7 @@ const Panel = (() => {
       const dni = nuevo ? U.soloDigitos(f.dni.value) : a.dni;
       if (!dni) return U.aviso('El DNI es obligatorio', 'error');
       if (nuevo && alumnos.some((x) => x.dni === dni)) return U.aviso('Ya hay un alumno con ese DNI', 'error');
+      if (nuevo && !UI.hayLugar('alumnos', alumnos.length)) return;
       if (!elegidas.length) return U.aviso('Elegí al menos una actividad', 'error');
       const turnosAlumno = turnos.filter((t) => elegidos.has(t.id) && elegidas.includes(t.actividad)).map((t) => t.id);
       const datos = { ...a, dni, nombre: f.nombre.value.trim(), telefono: f.telefono.value.trim(), actividades: elegidas, turnos: turnosAlumno, montoManual,
@@ -514,6 +515,7 @@ const Panel = (() => {
         <div class="cabecera"><h1 class="t-titulo"><span class="fila" style="gap:16px">${avatar(a.nombre, 56)}<span>${esc(a.nombre)}</span></span></h1>
           <div class="fila" style="flex-wrap:wrap;gap:10px">
             ${wa ? `<a class="btn btn-secundario" href="${esc(wa)}" target="_blank" rel="noopener">Mensaje</a>` : ''}
+            ${UI.activa('progreso') ? `<button class="btn btn-secundario" id="progreso">${ic('tendencia')}Progreso</button>` : ''}
             <button class="btn btn-secundario" id="editar">${ic('editar')}Editar</button>
             <button class="btn btn-peligro" id="borrar">${ic('borrar')}Eliminar alumno</button></div></div>
         <div class="fila" style="flex-wrap:wrap;gap:8px;margin-top:8px"><span class="t-num t-suave">DNI ${esc(a.dni)}</span>${chipCuota(est)}
@@ -558,6 +560,7 @@ const Panel = (() => {
       $('#mes-despues').addEventListener('click', () => mover(1));
     }
 
+    if ($('#progreso')) $('#progreso').addEventListener('click', (e) => conCarga(e.currentTarget, () => Progreso.ver(a)));
     $('#editar').addEventListener('click', () => modalAlumno(a, { alumnos: lista, negocio, rutinas, turnos }, rehacer));
     $('#cobrar').addEventListener('click', () => modalCobro(a, negocio, rehacer));
     $('#rutina').addEventListener('change', async (e) => {
@@ -585,7 +588,8 @@ const Panel = (() => {
         acciones: sesion.actividades.length ? `<button class="btn btn-primario" id="sumar">${ic('mas')}Sumar alumno</button>` : '' })}
       <section class="panel" style="overflow:hidden">${propios.map((a) => `<div class="lista-fila" style="cursor:default">${avatar(a.nombre)}
         <div class="datos"><strong>${esc(a.nombre)}</strong><small>${esc(nombresActividades((a.actividades || []).filter((x) => sesion.actividades.includes(x))))}</small>
-          ${turnosDe(a).length ? `<small>${esc(turnosDe(a).map(textoTurno).join(' · '))}</small>` : ''}</div></div>`).join('') || panelVacio('Todavía no hay alumnos en tus actividades. Sumalos con “Sumar alumno”.')}</section>`;
+          ${turnosDe(a).length ? `<small>${esc(turnosDe(a).map(textoTurno).join(' · '))}</small>` : ''}</div>${UI.activa('progreso') ? `<button class="btn btn-secundario btn-chico" data-progreso="${esc(a.dni)}">Progreso</button>` : ''}</div>`).join('') || panelVacio('Todavía no hay alumnos en tus actividades. Sumalos con “Sumar alumno”.')}</section>`;
+    $$('[data-progreso]', cont).forEach((b) => b.addEventListener('click', () => conCarga(b, () => Progreso.ver(propios.find((a) => a.dni === b.dataset.progreso)))));
     const sumar = $('#sumar', cont);
     if (sumar) sumar.addEventListener('click', () => modalSumarActividad(lista));
   }
@@ -663,6 +667,7 @@ const Panel = (() => {
         if (!dni) return U.aviso('El DNI es obligatorio', 'error');
         if (!nombre) return U.aviso('Poné el nombre', 'error');
         if (nuevo && lista.some((x) => x.dni === dni)) return U.aviso('Ya hay un alumno con ese DNI', 'error');
+        if (nuevo && !UI.hayLugar('alumnos', lista.length)) return;
         const actividades = [...new Set([...tenia, ...leerEleccion(f, 'act')])];
         const datos = { dni, nombre, telefono: f.telefono.value.trim(), notas: a.notas || '', actividades, cuenta: a.cuenta };
         const pin = U.soloDigitos(f.pin.value);
@@ -738,7 +743,7 @@ const Panel = (() => {
       e.preventDefault();
       leerCombos();
       if (combos.some((c) => !c.nombre || c.actividades.length < 2)) return U.aviso('Cada combo necesita nombre y al menos 2 actividades', 'error');
-      const valores = {};
+      const valores = { ...negocio.precios }; // conserva el precio de las actividades apagadas
       for (const a of CONFIG.actividades) valores[a.id] = Number(U.soloDigitos(f[`precio-${a.id}`].value)) || 0;
       conCarga($('#guardar-precios'), async () => {
         const cambiados = await Datos.aplicarPrecios({ ...negocio, precios: valores, combos });
@@ -756,7 +761,7 @@ const Panel = (() => {
 
     async function pintar() {
       const [pagos, asistencias, pagosProfes] = await Promise.all([Datos.pagosDelMes(mes), Datos.asistenciasDelMes(mes), Datos.listarPagosProfes()]);
-      const filas = Cuentas.cuadro({ mes, alumnos: lista, pagos, asistencias, pagosProfes, negocio, equipo });
+      const filas = Cuentas.cuadro({ mes, alumnos: lista, pagos, asistencias, pagosProfes, negocio, equipo, actividades: estado.gym.actividades });
       const suma = (c) => filas.reduce((t, f) => t + f[c], 0);
       const delMes = pagosProfes.filter((p) => p.periodo === mes).sort((a, b) => b.fecha.localeCompare(a.fecha));
 
@@ -866,6 +871,8 @@ const Panel = (() => {
         if (!dni) return U.aviso('El DNI es obligatorio', 'error');
         if (nuevo && equipo.some((x) => x.dni === dni)) return U.aviso('Ya hay un acceso con ese DNI', 'error');
         if (rol === 'profe' && !elegidas.length) return U.aviso('Elegí al menos una actividad', 'error');
+        const profesQueHay = equipo.filter((x) => (x.rol || 'profe') === 'profe' && x.dni !== dni).length;
+        if (rol === 'profe' && (nuevo || p.rol === 'carga') && !UI.hayLugar('profes', profesQueHay)) return;
         const datos = { dni, nombre: f.nombre.value.trim(), actividades: elegidas, rol };
         conCarga($('.btn-primario', f), async () => {
           if (nuevo && await Datos.esDelDueno(dni)) return U.aviso('Ese DNI es del dueño', 'error');

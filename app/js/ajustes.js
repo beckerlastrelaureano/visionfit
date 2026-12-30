@@ -30,6 +30,61 @@ const Ajustes = (() => {
     }
   }
 
+  // Actividades que ofrece el gimnasio: prender, apagar, renombrar y sumar.
+  // Apagar no borra: los alumnos, turnos y precios de esa actividad quedan guardados.
+  function pintarActividades(caja) {
+    const lista = estado.gym.actividades;
+    const enUso = new Set(UI.actividadesEnUso().map((a) => a.id));
+    const n = UI.tope('actividades');
+    const conTurnos = UI.activa('actividades');
+    caja.innerHTML = `<h2 class="t-titulo">Actividades</h2>
+      <p class="t-suave">${n === null ? 'Prendé las que da tu gimnasio.' : n === 1 ? 'Tu plan incluye una actividad: elegí cuál.' : `Tu plan incluye hasta ${n} actividades.`} Apagar una no borra sus datos.</p>
+      ${lista.map((a) => `<div class="fila" style="gap:12px"><input class="input" style="flex:1;min-width:0" data-nombre="${esc(a.id)}" maxlength="40" aria-label="Nombre de la actividad" value="${esc(a.nombre)}">
+        <input type="${n === 1 ? 'radio' : 'checkbox'}" name="act-gym" style="width:22px;height:22px;accent-color:var(--acento)" data-usar="${esc(a.id)}" aria-label="Usar ${esc(a.nombre)}" ${enUso.has(a.id) ? 'checked' : ''}></div>`).join('')}
+      <form class="col" style="gap:10px">${campo('Sumar otra', '<input class="input" name="nombre" required maxlength="40" placeholder="Ej.: Boxeo">')}
+        ${conTurnos ? '<label class="interruptor"><span class="t-suave">Tiene turnos con horario</span><input type="checkbox" name="clase" checked></label>' : ''}
+        <label class="interruptor"><span class="t-suave">Usa rutinas</span><input type="checkbox" name="rutinas" ${conTurnos ? '' : 'checked'}></label>
+        <button class="btn btn-secundario">Sumar actividad</button></form>`;
+
+    const aplicar = async (nueva, texto) => {
+      try {
+        await guardar({ actividades: nueva });
+        CONFIG.actividades = UI.actividadesEnUso();
+        U.aviso(texto);
+      } catch { /* guardar ya avisó */ }
+      pintarActividades(caja);
+    };
+    // Deja escrito cuáles se usan, para que el tope no elija por su cuenta.
+    const conUso = (usadas) => lista.map(({ apagada, ...a }) => (usadas.has(a.id) ? a : { ...a, apagada: true }));
+
+    caja.querySelectorAll('[data-usar]').forEach((i) => i.addEventListener('change', () => {
+      const usadas = n === 1 ? new Set() : new Set(enUso);
+      if (i.checked) {
+        if (!UI.hayLugar('actividades', usadas.size)) { i.checked = false; return; }
+        usadas.add(i.dataset.usar);
+      } else usadas.delete(i.dataset.usar);
+      if (!usadas.size) { i.checked = true; return U.aviso('Tiene que quedar al menos una actividad', 'error'); }
+      aplicar(conUso(usadas), 'Actividades guardadas');
+    }));
+    caja.querySelectorAll('[data-nombre]').forEach((i) => i.addEventListener('change', () => {
+      const nombre = i.value.trim();
+      if (!nombre) return pintarActividades(caja);
+      aplicar(lista.map((a) => (a.id === i.dataset.nombre ? { ...a, nombre } : a)), 'Nombre guardado');
+    }));
+    const f = $('form', caja);
+    f.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const nombre = f.nombre.value.trim();
+      if (!nombre) return;
+      if (lista.some((a) => U.normalizar(a.nombre) === U.normalizar(nombre))) return U.aviso('Ya hay una actividad con ese nombre', 'error');
+      const id = `act-${U.nuevoId()}`;
+      // Con lugar en el plan queda prendida; si no, se suma apagada.
+      const entra = n === null || enUso.size < n;
+      const nueva = { id, nombre, tipo: f.clase?.checked ? 'clase' : 'sala', rutinas: f.rutinas.checked };
+      aplicar([...conUso(enUso), entra ? nueva : { ...nueva, apagada: true }], entra ? 'Actividad sumada' : 'Actividad sumada, apagada: tu plan ya está completo');
+    });
+  }
+
   async function ajustes(cont) {
     const g = estado.gym;
     const enlace = location.href.split(/[?#]/)[0];
@@ -46,8 +101,9 @@ const Ajustes = (() => {
         <section class="panel col" style="padding:22px;gap:16px"><h2 class="t-titulo">Apariencia y funciones</h2>
           <div class="fila" style="justify-content:space-between;flex-wrap:wrap"><div class="datos" style="min-width:170px"><strong>Tema</strong><small>Oscuro por defecto. El claro se lee mejor al sol.</small></div>
             <div class="segmentos" style="width:180px"><button type="button" class="segmento ${g.tema === 'oscuro' ? 'activo' : ''}" data-tema="oscuro">Oscuro</button><button type="button" class="segmento ${g.tema === 'claro' ? 'activo' : ''}" data-tema="claro">Claro</button></div></div>
-          <label class="interruptor"><div class="datos"><strong>Clases grupales</strong><small>Agenda con cupo. Suma la sección “Clases” al panel.</small></div><input type="checkbox" id="clases" ${g.clasesActivas ? 'checked' : ''}></label>
+          ${UI.activa('actividades') ? `<label class="interruptor"><div class="datos"><strong>Clases grupales</strong><small>Agenda con cupo. Suma la sección “Clases” al panel.</small></div><input type="checkbox" id="clases" ${g.clasesActivas ? 'checked' : ''}></label>` : ''}
         </section>
+        <section class="panel col" id="actividades-gym" style="padding:22px;gap:14px"></section>
         <form class="panel col" id="f-wa" style="padding:22px;gap:14px"><h2 class="t-titulo">WhatsApp del gimnasio</h2>
           <p class="t-suave">Los alumnos lo usan para escribirte.</p>
           ${campo('Celular', `<input class="input" name="whatsapp" inputmode="tel" value="${esc(g.whatsapp)}">`)}
@@ -85,7 +141,8 @@ const Ajustes = (() => {
     $('#acento').addEventListener('input', (e) => document.body.style.setProperty('--acento', e.target.value));
     $('#acento').addEventListener('change', (e) => guardar({ acento: e.target.value }).then(rehacer).catch(() => {}));
     cont.querySelectorAll('[data-tema]').forEach((b) => b.addEventListener('click', () => guardar({ tema: b.dataset.tema }).then(rehacer).catch(() => {})));
-    $('#clases').addEventListener('change', (e) => guardar({ clasesActivas: e.target.checked }).then(rehacer).catch(() => {}));
+    pintarActividades($('#actividades-gym'));
+    if ($('#clases')) $('#clases').addEventListener('change', (e) => guardar({ clasesActivas: e.target.checked }).then(rehacer).catch(() => {}));
     const fw = $('#f-wa');
     fw.addEventListener('submit', (e) => {
       e.preventDefault();

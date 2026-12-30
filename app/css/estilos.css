@@ -1,4 +1,4 @@
-/* Agregados de Fitness Salud sobre gymapp.css (el diseño original de Gym App). */
+/* Agregados sobre gymapp.css (el diseño original de Gym App). */
 html, body { background: var(--bg, #0a0c0e); }
 body.app { min-height: 100vh; }
 body.claro { background: #f3f5f6; }
@@ -151,3 +151,28 @@ textarea.input { height: auto; min-height: 76px; padding: 10px 12px; resize: ver
 .anotar-fila input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--acento); flex-shrink: 0; }
 .anotar-contacto { display: flex; align-items: center; gap: 8px; }
 .anotar-contacto .input { width: 130px; height: 36px; }
+
+/* Gráfico de línea (progreso) */
+.linea { max-width: 560px; width: 100%; }
+.linea svg { width: 100%; height: auto; display: block; }
+.linea text { font: 500 11px 'JetBrains Mono', monospace; fill: var(--suave); }
+.linea-guia { stroke: var(--borde); stroke-width: 1; }
+.linea polyline { fill: none; stroke: var(--acento2); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.linea-punto { fill: var(--acento2); stroke: var(--sup); stroke-width: 2; }
+.linea-toque { fill: transparent; cursor: pointer; }
+.linea-lectura { text-align: center; }
+.registro { justify-content: space-between; min-height: 44px; border-top: 1px solid var(--borde2); }
+.registro strong { margin-left: auto; margin-right: 8px; }
+
+/* Reportes */
+.plata-chica { font-size: 22px; white-space: nowrap; }
+.parte { height: 6px; margin-top: 8px; border-radius: 3px; background: var(--sup2); }
+.parte i { display: block; height: 100%; border-radius: 3px; background: var(--acento2); }
+
+/* Ingreso con QR */
+.qr-grande { width: 220px; height: 220px; }
+.cartel { text-align: center; }
+.cartel img { width: 11cm; height: 11cm; image-rendering: pixelated; margin: 1cm auto; display: block; }
+.cartel h1 { font-size: 32pt; margin: 1cm 0 0; }
+.cartel p { font-size: 16pt; margin: 6pt 0; }
+.cartel .cartel-titulo { font-size: 24pt; font-weight: 700; }

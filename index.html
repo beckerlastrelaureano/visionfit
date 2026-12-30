@@ -3,229 +3,34 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vision · Sistema para gimnasios</title>
+<title>Power Gym · Sistema para gimnasios</title>
 <meta name="description" content="Alumnos, cuotas, rutinas, profes y asistencia de tu gimnasio en una sola app. Probá la demo o pedí 7 días gratis.">
 <meta name="theme-color" content="#050607">
-<meta property="og:title" content="Vision · Sistema para gimnasios">
+<meta property="og:title" content="Power Gym · Sistema para gimnasios">
 <meta property="og:description" content="Cobrá a tiempo, armá rutinas y tomá asistencia desde el celular. Probá la demo o pedí 7 días gratis.">
 <link rel="icon" href="app/icono.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="sitio/sitio.css?v=3">
+<link rel="stylesheet" href="sitio/sitio.css?v=5">
 </head>
 <body>
 
 <header class="nav">
-  <a class="logo" href="#inicio" data-nombre-sistema>Vision</a>
-  <nav aria-label="Secciones">
-    <a href="#roles">Para quién</a>
-    <a href="#funciones">Funciones</a>
-    <a href="#planes">Planes</a>
-    <a href="#preguntas">Preguntas</a>
-  </nav>
+  <a class="logo" href="#inicio" data-nombre-sistema>Power Gym</a>
   <a class="btn btn-chico" href="demo/">Ver demo</a>
 </header>
 
 <main id="inicio">
-
-  <!-- Portada -->
-  <section class="portada">
-    <div class="portada-texto">
-      <p class="etiqueta">Sistema para gimnasios</p>
-      <h1>Tu gimnasio en orden, desde el celular.</h1>
-      <p class="bajada">Cuotas al día, rutinas para cada alumno, profes con su propio panel y asistencia en segundos. Con el nombre y el logo de tu gimnasio, para vos, tus profes y tus alumnos.</p>
-      <div class="acciones">
-        <a class="btn" href="demo/">Probar la demo</a>
-        <a class="btn btn-borde" data-whatsapp="Hola! Quiero probar Vision 7 días gratis en mi gimnasio." href="#planes">Pedir 7 días gratis</a>
-      </div>
-      <ul class="portada-datos">
-        <li>Sin instalar nada: funciona en cualquier celular y en la compu.</li>
-        <li>Sin contrato: si un mes no lo usás, no lo pagás.</li>
-        <li>Te cargamos tus alumnos, actividades y precios para arrancar.</li>
-      </ul>
-    </div>
-
-    <div class="telefono" aria-hidden="true">
-      <div class="tel-cab"><span class="tel-logo">TG</span><div><b>Tu Gimnasio</b><small>con tecnología <span data-nombre-sistema>Vision</span></small></div></div>
-      <div class="tel-cuerpo">
-        <p class="tel-saludo">Hola, Martina</p>
-        <div class="tel-tarjeta"><div class="fila"><b>Tu cuota</b><span class="chip ok">Al día</span></div><small>Musculación + Funcional · vence el 20/12</small></div>
-        <div class="tel-tarjeta acento"><small>TE TOCA HOY</small><b>Día 2 · Espalda y bíceps</b><small>6 ejercicios con animación</small></div>
-        <div class="tel-dos">
-          <div class="tel-tarjeta"><small>Este mes</small><b class="grande">14</b><small>días entrenados</small></div>
-          <div class="tel-tarjeta"><small>Próxima clase</small><b>Spinning</b><small>Jueves 19:00</small></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Problemas -->
-  <section class="bloque">
-    <h2 class="titulo">Lo que hoy te come el tiempo, resuelto</h2>
-    <div class="grilla-2">
-      <article class="tarjeta">
-        <h3>Cuotas que se escapan</h3>
-        <p>Ves de un vistazo quién está al día, a quién le vence esta semana y quién debe. Cobrás en dos toques y el vencimiento se corre solo. Para los que deben, el mensaje de WhatsApp ya está escrito.</p>
-      </article>
-      <article class="tarjeta">
-        <h3>Rutinas en papel o por foto</h3>
-        <p>El profe arma la rutina una vez y el alumno la tiene siempre en el celular, con la animación de cada ejercicio, las series, las repeticiones y el descanso. Se acabaron las hojas perdidas.</p>
-      </article>
-      <article class="tarjeta">
-        <h3>Profes y clases sin control</h3>
-        <p>Cada profe ve solo sus actividades y toma lista por turno. Vos sabés quién vino, qué clases se llenan y cuánto le corresponde a cada profe a fin de mes.</p>
-      </article>
-      <article class="tarjeta">
-        <h3>Datos en cuadernos y planillas</h3>
-        <p>Alumnos, pagos, turnos, rutinas y asistencia en un solo lugar, guardados en la nube. Si se rompe el celular, no perdés nada. Y si algún día te vas, te llevás todo en Excel.</p>
-      </article>
-    </div>
-  </section>
-
-  <!-- Roles -->
-  <section class="bloque" id="roles">
-    <h2 class="titulo">Una app, cuatro miradas</h2>
-    <p class="sub">Todos entran desde el mismo enlace de tu gimnasio. Cada uno ve solo lo que le corresponde.</p>
-    <div class="roles">
-      <article class="rol">
-        <h3>Dueño</h3>
-        <p class="rol-acceso">Entra con su DNI y su contraseña.</p>
-        <ul>
-          <li>Resumen del día: quién vino, quién debe, a quién le vence.</li>
-          <li>Alta de alumnos, cobros, precios y combos.</li>
-          <li>Actividades, turnos y cupos.</li>
-          <li>Profes y recepción, cada uno con su acceso.</li>
-          <li>Cuadro del mes: recaudación por actividad y pago a profes.</li>
-          <li>Nombre, logo y colores del gimnasio.</li>
-        </ul>
-      </article>
-      <article class="rol">
-        <h3>Profe</h3>
-        <p class="rol-acceso">Entra con su DNI y su contraseña. Planes Pro y Premium.</p>
-        <ul>
-          <li>Ve solo sus actividades y sus alumnos.</li>
-          <li>Toma asistencia por turno desde el celular.</li>
-          <li>Anota alumnos en sus horarios.</li>
-          <li>Arma rutinas con el banco de ejercicios y se las asigna.</li>
-          <li>No ve la plata del gimnasio.</li>
-        </ul>
-      </article>
-      <article class="rol">
-        <h3>Recepción</h3>
-        <p class="rol-acceso">Entra con su DNI y su contraseña. Planes Pro y Premium.</p>
-        <ul>
-          <li>Da de alta alumnos con su celular y sus actividades.</li>
-          <li>Les entrega su PIN para entrar a la app.</li>
-          <li>No ve cobros ni precios.</li>
-        </ul>
-      </article>
-      <article class="rol">
-        <h3>Alumno</h3>
-        <p class="rol-acceso">Entra con su DNI y un PIN de 4 números.</p>
-        <ul>
-          <li>Su cuota: cuánto paga y cuándo vence.</li>
-          <li>Su rutina del día, con animación de cada ejercicio.</li>
-          <li>Anota los kilos y marca su asistencia.</li>
-          <li>Su próxima clase y las clases del mes.</li>
-          <li>Botón para escribirle al gimnasio.</li>
-        </ul>
-      </article>
-    </div>
-    <p class="sub chico">Lo que ve cada uno depende del plan: el panel de profes y recepción viene en Pro y Premium.</p>
-    <p class="centro"><a class="btn btn-borde" href="demo/">Probar cada rol en la demo</a></p>
-  </section>
-
-  <!-- Funciones -->
-  <section class="bloque" id="funciones">
-    <h2 class="titulo">Funciones en detalle</h2>
-    <p class="sub">Lo que ya está funcionando hoy en los gimnasios.</p>
-    <div class="funciones" id="funciones-detalle"></div>
-    <div class="pronto-caja">
-      <h3>En desarrollo</h3>
-      <p>Se suman a tu plan sin costo extra cuando estén listas.</p>
-      <ul id="funciones-pronto"></ul>
-    </div>
-  </section>
-
-  <!-- Cómo empezás -->
-  <section class="bloque" id="como">
-    <h2 class="titulo">Cómo empezás</h2>
-    <ol class="pasos">
-      <li><b>Nos escribís</b><span>Por WhatsApp, nos contás qué actividades tenés y cuántos alumnos.</span></li>
-      <li><b>Te armamos tu gimnasio</b><span>Tu dirección propia (<code data-ejemplo-enlace>vision/tu-gimnasio</code>), con tu nombre, logo y colores.</span></li>
-      <li><b>Cargamos tus datos</b><span>Alumnos, actividades, turnos y precios. No tenés que tipear nada.</span></li>
-      <li><b>Probás 7 días gratis</b><span>Con todo funcionando y tus profes y alumnos adentro.</span></li>
-      <li><b>Elegís tu plan</b><span>Pagás por mes. Podés cambiar de plan cuando quieras.</span></li>
-    </ol>
-  </section>
-
-  <!-- Planes -->
-  <section class="bloque" id="planes">
-    <h2 class="titulo">Planes</h2>
-    <p class="sub">Precio mensual en pesos. Sin contrato.</p>
+  <section class="oferta" id="planes">
+    <h1>Tu gimnasio en orden, desde el celular.</h1>
+    <p class="oferta-bajada">Elegí tu plan y probalo 7 días gratis. Sin contrato.</p>
     <div class="planes" id="planes-lista"></div>
-    <p class="sub chico" id="nota-rutinas"></p>
-  </section>
-
-  <!-- Comparación -->
-  <section class="bloque">
-    <h2 class="titulo">Comparación completa</h2>
-    <div class="tabla-envoltura">
-      <table class="tabla" id="tabla-funciones"></table>
-    </div>
-  </section>
-
-  <!-- NFC -->
-  <section class="bloque nfc">
-    <div>
-      <p class="etiqueta">Plan Premium · Próximamente</p>
-      <h2 class="titulo">Acercá el celular a la máquina</h2>
-      <p>Una tarjeta NFC en cada máquina: el alumno acerca el celular y ve cómo se hace el ejercicio, con su animación. Sin bajar ninguna app. Está en desarrollo y se suma al plan Premium sin costo extra.</p>
-    </div>
-    <div class="nfc-dibujo" aria-hidden="true"><span class="chip-nfc">NFC</span></div>
-  </section>
-
-  <!-- Seguridad -->
-  <section class="bloque">
-    <h2 class="titulo">Tus datos, cuidados</h2>
-    <div class="grilla-2">
-      <article class="tarjeta"><h3>Cada gimnasio, aparte</h3><p>Los datos de tu gimnasio están separados de los de cualquier otro. Nadie de afuera puede verlos.</p></article>
-      <article class="tarjeta"><h3>Cada persona ve lo suyo</h3><p>El alumno entra con su DNI y su PIN y ve solo su ficha. El profe no ve la plata. Vos ves todo.</p></article>
-      <article class="tarjeta"><h3>Guardado en la nube</h3><p>Todo queda guardado en servidores de Google (Firebase). Si cambiás de celular, entrás y está todo.</p></article>
-      <article class="tarjeta"><h3>Tus datos son tuyos</h3><p>Si dejás el servicio, te pasamos alumnos, pagos, rutinas y asistencia en una planilla de Excel.</p></article>
-    </div>
-  </section>
-
-  <!-- Preguntas -->
-  <section class="bloque" id="preguntas">
-    <h2 class="titulo">Preguntas frecuentes</h2>
-    <div class="preguntas">
-      <details><summary>¿Mis alumnos tienen que bajar una app?</summary><p>No. Entran desde el enlace de tu gimnasio con su DNI y su PIN. Si quieren, la agregan a la pantalla de inicio del celular y queda como una app más.</p></details>
-      <details><summary>¿Necesito una computadora?</summary><p>No. Todo se maneja desde el celular. En la compu también funciona, con más espacio para ver las listas.</p></details>
-      <details><summary>¿Cómo entra cada alumno?</summary><p>Cuando lo das de alta, el sistema le asigna un PIN de 4 números. Se lo pasás y entra con su DNI y ese PIN. Si se lo olvida, le das uno nuevo en un toque.</p></details>
-      <details><summary>¿Puedo poner el logo y los colores de mi gimnasio?</summary><p>Sí. Tus alumnos ven el nombre, el logo y los colores de tu gimnasio.</p></details>
-      <details><summary>¿Me ayudan a cargar los alumnos?</summary><p>Sí. Hacemos la carga inicial de tus alumnos, actividades, turnos y precios para que arranques el primer día.</p></details>
-      <details><summary>¿Puedo cambiar de plan?</summary><p>Sí, cuando quieras. El cambio se ve en la app apenas la recargás.</p></details>
-      <details><summary>¿Hay contrato o permanencia?</summary><p>No. Pagás mes a mes. Si un mes no lo usás, no lo pagás.</p></details>
-      <details><summary>¿Qué pasa con mis datos si dejo de usarlo?</summary><p>Son de tu gimnasio. Te los pasamos en una planilla de Excel.</p></details>
-    </div>
-  </section>
-
-  <!-- Cierre -->
-  <section class="cierre">
-    <h2>Probalo una semana en tu gimnasio.</h2>
-    <p>Mirá la demo ahora, o escribinos y te armamos tu gimnasio el mismo día.</p>
-    <div class="acciones" style="justify-content:center">
-      <a class="btn" href="demo/">Probar la demo</a>
-      <a class="btn btn-borde" data-whatsapp="Hola! Quiero probar Vision 7 días gratis en mi gimnasio." href="#planes">Escribinos por WhatsApp</a>
-      <a class="btn btn-borde" href="sitio/folleto.pdf" download>Presentación en PDF</a>
-    </div>
   </section>
 </main>
 
 <footer class="pie">
-  <span><span data-nombre-sistema>Vision</span> · un producto de <span data-empresa>Becker Design</span></span>
+  <span><span data-nombre-sistema>Power Gym</span> · un producto de <span data-empresa>Becker Design</span></span>
   <a href="admin/">Acceso administración</a>
 </footer>
 
@@ -233,9 +38,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="compartido/config.js?v=5"></script>
-<script src="compartido/catalogo.js?v=5"></script>
-<script src="compartido/base.js?v=5"></script>
-<script src="sitio/sitio.js?v=4"></script>
+<script src="compartido/config.js?v=8"></script>
+<script src="compartido/catalogo.js?v=8"></script>
+<script src="compartido/base.js?v=7"></script>
+<script src="sitio/sitio.js?v=6"></script>
 </body>
 </html>

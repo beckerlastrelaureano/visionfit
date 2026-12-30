@@ -10,6 +10,8 @@ const BaseDemo = (() => {
   let CLAVE_SESION = 'atlas-app-demo-sesion';
   let duenoDni = '20111222';
   let gidDemo = '';
+  let topes = {};
+  const VERSION = 2; // subirla cuando cambian los datos de ejemplo: los guardados se vuelven a armar
   let db;
   let avisar = () => {};
 
@@ -21,7 +23,6 @@ const BaseDemo = (() => {
   function semilla() {
     const h = U.hoy();
     const mes = U.mesActual();
-    const dia = (n) => `${mes}-${String(n).padStart(2, '0')}`;
     const pasado = (n) => U.sumarDias(h, -n);
     const alumnos = [
       ['30111222', 'Martina López', '2302 41-2233', ['pilates', 'yoga'], 20, 30000],
@@ -34,7 +35,9 @@ const BaseDemo = (() => {
       ['34111333', 'Paula Ríos', '2302 44-7788', ['funcional'], 15, 19000],
       ['42111999', 'Bruno Castro', '', ['spinning'], null, 16000],
     ];
+    const ANTIGUEDAD = [150, 400, 60, 8, 200, 5, 90, 300, 2]; // días desde el alta de cada uno
     const d = {
+      version: VERSION, ingresos: {}, progreso: {},
       alumnos: {}, contactos: {}, pagos: {}, asistencias: {}, pagosProfes: {},
       // El dueño todavía no tiene contraseña: se configura con el DNI de prueba.
       claves: {},
@@ -61,7 +64,7 @@ const BaseDemo = (() => {
     // El dueño todavía no tiene contraseña: la crea la primera vez que entra.
     for (const e of Object.values(d.equipo)) if (e.rol !== 'dueno') d.cuentas[e.dni] = `AT-${e.dni}-profe`;
     alumnos.forEach(([dni, nombre, telefono, actividades, dias, monto], i) => {
-      d.alumnos[dni] = { dni, nombre, actividades, monto, montoManual: false, fechaAlta: h,
+      d.alumnos[dni] = { dni, nombre, actividades, monto, montoManual: false, fechaAlta: pasado(ANTIGUEDAD[i]),
         vence: dias === null ? null : U.sumarDias(h, dias) };
       d.contactos[dni] = { telefono, notas: '' };
       // PIN de demo: 1234 (mismo formato de cuenta que datos.js: al-{gid}-{dni}-{versión}).
@@ -74,13 +77,33 @@ const BaseDemo = (() => {
         d.pagos[`p${i}`] = { dni, nombre, monto, meses: 1, fecha: h, reparto, venceNuevo: d.alumnos[dni].vence };
       }
     });
-    for (const [act, dias] of [['musculacion', [1, 2, 3]]]) {
-      for (const n of dias) {
-        const fecha = pasado(n) >= dia(1) ? pasado(n) : dia(1);
-        const presentes = Object.values(d.alumnos).filter((a) => a.actividades.includes(act)).map((a) => a.dni);
-        d.asistencias[`${fecha}_${act}`] = { fecha, actividad: act, presentes };
+    // Historia para los reportes: cobros de los 5 meses anteriores y asistencia de 40 días.
+    alumnos.forEach(([dni, nombre, , actividades, , monto], i) => {
+      for (let m = 1; m <= 5; m++) {
+        const fecha = U.sumarDias(U.sumarMeses(`${mes}-01`, -m), (i * 3) % 27);
+        if (fecha < pasado(ANTIGUEDAD[i])) continue;
+        d.pagos[`h${i}-${m}`] = { dni, nombre, monto, meses: 1, fecha, reparto: Cuentas.reparto(monto, actividades, d.config.negocio), venceNuevo: U.sumarMeses(fecha, 1) };
       }
+    });
+    // Alguien que se fue hace dos meses y ya no está en la lista.
+    d.pagos.baja = { dni: '31222444', nombre: 'Ramiro Vega', monto: 20000, meses: 1, fecha: U.sumarMeses(`${mes}-05`, -2), reparto: { musculacion: 20000 }, venceNuevo: U.sumarMeses(`${mes}-05`, -1) };
+    const deSala = Object.values(d.alumnos).filter((a) => a.actividades.includes('musculacion')).map((a) => a.dni);
+    const todos = Object.keys(d.alumnos);
+    for (let n = 1; n <= 40; n++) {
+      const fecha = pasado(n);
+      const semana = U.diaTurno(fecha);
+      if (semana === 6) continue;
+      d.asistencias[`${fecha}_musculacion`] = { fecha, actividad: 'musculacion', presentes: deSala.filter((_, i) => (n + i) % 4 !== 0) };
+      todos.filter((_, i) => (i + semana * 2) % 9 < [6, 4, 5, 3, 4, 2][semana]).forEach((dni, i) => {
+        d.ingresos[`${fecha}_${dni}`] = { dni, fecha, hora: `${String(8 + ((i * 5 + semana) % 13)).padStart(2, '0')}:${String((i * 17) % 60).padStart(2, '0')}` };
+      });
     }
+    const semanas = [84, 70, 56, 42, 28, 14, 3];
+    d.progreso[28999111] = {
+      medidas: semanas.map((n, i) => ({ fecha: pasado(n), peso: [84, 83.2, 82.5, 82.7, 81.4, 80.6, 80][i], cintura: [96, 95, 94, 93.5, 92, 91, 90.5][i], brazo: [34, 34, 34.5, 35, 35, 35.5, 36][i] })),
+      cargas: Object.fromEntries([['e1152', 'Press plano con barra', 40, 2.5], ['e0384', 'Jalón al pecho', 35, 5], ['e0738', 'Hip thrust con barra', 50, 7.5]]
+        .map(([id, nombre, base, sube]) => [id, { nombre, registros: semanas.map((n, i) => ({ fecha: pasado(n), kg: base + sube * Math.max(0, i - (i % 3 === 2 ? 1 : 0)) })) }])),
+    };
     const ej = (ejId, nombre, series, reps, desc) => ({ ejId, nombre, series: String(series), reps: String(reps), desc: String(desc) });
     d.rutinas = {
       r1: { nombre: 'Hipertrofia 3 días', autor: 'Diego Ríos', dias: [
@@ -105,17 +128,39 @@ const BaseDemo = (() => {
     d.visitas = { [`${h}_28999111`]: { dni: '28999111', fecha: h, dia: 1, hora: '09:30', por: 'alumno' } };
     d.pagosProfes.pp1 = { profeDni: '28555666', profeNombre: 'Diego Ríos', actividad: 'musculacion',
       periodo: mes, monto: 5000, fecha: h };
+    if (topes.actividades === 1) dejarUna(d, topes.profes === 0 ? 'musculacion' : 'funcional');
     return d;
   }
 
+  // Planes de una sola actividad: los mismos datos de ejemplo, todos en esa actividad.
+  function dejarUna(d, act) {
+    const precio = d.config.negocio.precios[act];
+    d.config.publico.actividades = CONFIG.actividadesIniciales.map((a) => (a.id === act ? { ...a } : { ...a, apagada: true }));
+    d.config.negocio.combos = [];
+    for (const a of Object.values(d.alumnos)) Object.assign(a, { actividades: [act], monto: precio });
+    for (const x of Object.values(d.equipo)) if (x.rol === 'profe') x.actividades = [act];
+    for (const t of Object.values(d.turnos)) t.actividad = act;
+    for (const x of Object.values(d.pagos)) Object.assign(x, { monto: precio, reparto: { [act]: precio } });
+    for (const x of Object.values(d.pagosProfes)) x.actividad = act;
+    d.asistencias = Object.fromEntries(Object.values(d.asistencias).map((x) => [`${x.fecha}_${act}`, { ...x, actividad: act }]));
+    // Sin profes no hay turnos ni equipo: queda solo el dueño.
+    if (topes.profes !== 0) return;
+    d.turnos = {};
+    d.pagosProfes = {};
+    for (const a of Object.values(d.alumnos)) a.turnos = [];
+    for (const x of Object.values(d.equipo)) if (x.rol !== 'dueno') delete d.equipo[x.dni];
+  }
+
   // El DNI del dueño lo carga Becker Design en su panel (facturacion/{gid}.duenoDni).
-  function iniciar(gid) {
+  function iniciar(gid, plataforma) {
     gidDemo = gid;
-    CLAVE_DB = `atlas-app-demo-${gid}`;
+    topes = plataforma?.topes || {};
+    // La página /demo tiene datos de ejemplo distintos para cada plan.
+    CLAVE_DB = `atlas-app-demo-${gid}${gid === 'demo' ? `-${plataforma.plan}` : ''}`;
     CLAVE_SESION = `atlas-app-demo-sesion-${gid}`;
     try { duenoDni = JSON.parse(localStorage.getItem('atlas-demo-db'))?.facturacion?.[gid]?.duenoDni || duenoDni; } catch { /* sin panel: queda el de prueba */ }
     try { db = JSON.parse(localStorage.getItem(CLAVE_DB)); } catch { db = null; }
-    if (!db) { db = semilla(); guardarDb(); }
+    if (db?.version !== VERSION) { db = semilla(); guardarDb(); }
   }
 
   async function obtener(col, id) { await esperar(); return copia(tabla(col)[id]); }

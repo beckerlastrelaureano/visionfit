@@ -10,10 +10,11 @@
 
 const CONFIG = {
   // Nombre del sistema. Cambiarlo acá lo cambia en todas las pantallas.
-  nombreSistema: "Vision",
+  nombreSistema: "Power Gym",
 
   // Dominio público (página de venta, consola en /admin y app de cada gimnasio en /identificador).
-  webVentas: "visionfit.com.ar",
+  // Vacío = el folleto dice "Consultá por WhatsApp". Completarlo cuando el dominio funcione (gym.bekcenter.com).
+  webVentas: "",
 
   // Marca que figura como dueña del sistema (solo en el panel y en el pie).
   empresa: "Becker Design",
